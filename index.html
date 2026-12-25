@@ -649,7 +649,7 @@
     const CHAPTERS = [
       {
         id: 'ch1',
-        eyebrow: 'РОЗДІЛ 01 • АРХІВНА КОЛЕКЦІЯ',
+        eyebrow: 'РОЗДІЛ 01 • ЛЮДИ ТА РОДИНИ',
         title: 'Випускники, вчителі та мешканці',
         description: 'Перша оцифрована добірка світлин із сімейних альбомів села Великополе. Усі фото збережено з оригінальними краями.',
         photos: [
@@ -674,223 +674,18 @@
           { id: 'p-120-1', title: 'Архівне фото 19', year: 'XX ст.', desc: 'Історія села Великополе.', src: '1.20_01.jpg' },
           { id: 'p-121-1', title: 'Архівне фото 20', year: 'XX ст.', desc: 'Історія села Великополе.', src: '1.21_01.jpg' }
         ]
-      }
-    ];
-
-    let activeChapterIdx = 0;
-    let filteredPhotos = [];
-    let activePhotoIdx = 0;
-
-    const STORAGE_KEY = 'velykopole_archive_state_v1';
-    const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-
-    function getPhotoState(id) {
-      if (!savedState[id]) savedState[id] = { likes: 0, dislikes: 0, userVote: null, comments: [] };
-      return savedState[id];
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
-      updateStats();
-    }
-
-    function updateStats() {
-      const totalPhotos = CHAPTERS.reduce((sum, ch) => sum + ch.photos.length, 0);
-      const totalComments = Object.values(savedState).reduce((sum, st) => sum + (st.comments?.length || 0), 0);
-      document.getElementById('statPhotos').textContent = totalPhotos;
-      document.getElementById('statChapters').textContent = CHAPTERS.length;
-      document.getElementById('statComments').textContent = totalComments;
-    }
-
-    // Тема
-    const themeBtn = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('velykopole_theme') || 'dark';
-    applyTheme(savedTheme);
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeBtn.textContent = theme === 'dark' ? '☀️ Світла тема' : '🌙 Темна тема';
-      localStorage.setItem('velykopole_theme', theme);
-    }
-
-    themeBtn.onclick = () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    };
-
-    function renderTabs() {
-      document.getElementById('tabs').innerHTML = CHAPTERS.map((ch, idx) => `
-        <button class="tab-btn ${idx === activeChapterIdx ? 'active' : ''}" onclick="selectChapter(${idx})">
-          ${ch.title} (${ch.photos.length})
-        </button>
-      `).join('');
-    }
-
-    function selectChapter(idx) {
-      activeChapterIdx = idx;
-      renderTabs();
-      renderGallery();
-    }
-
-    function renderGallery() {
-      const ch = CHAPTERS[activeChapterIdx];
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      document.getElementById('chapterHeader').innerHTML = `
-        <div class="chapter-eyebrow">${ch.eyebrow}</div>
-        <h2>${ch.title}</h2>
-        <p>${ch.description}</p>
-      `;
-
-      filteredPhotos = ch.photos.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        p.year.toLowerCase().includes(q) ||
-        p.desc.toLowerCase().includes(q)
-      );
-
-      const galleryEl = document.getElementById('gallery');
-      if (filteredPhotos.length === 0) {
-        galleryEl.innerHTML = '<div class="empty-msg">За вашим запитом світлин не знайдено.</div>';
-        return;
-      }
-
-      galleryEl.innerHTML = filteredPhotos.map((p, idx) => {
-        const st = getPhotoState(p.id);
-        return `
-          <div class="card" onclick="openModal(${idx})">
-            <div class="card-img-wrap">
-              <img src="${p.src}" alt="${p.title}" loading="lazy" oncontextmenu="return false;" />
-            </div>
-            <div class="card-body">
-              <div class="card-top">
-                <div class="card-title">${p.title}</div>
-                <span class="card-year">${p.year}</span>
-              </div>
-              <div class="card-desc">${p.desc}</div>
-              <div class="card-meta">
-                <div class="card-meta-left">
-                  <span>👍 ${st.likes}</span>
-                  <span>💬 ${st.comments.length}</span>
-                </div>
-                <span class="card-open-hint">Відкрити →</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('searchInput').addEventListener('input', renderGallery);
-
-    function openModal(idx) {
-      activePhotoIdx = idx;
-      document.getElementById('modalImg').classList.remove('zoomed');
-      updateModal();
-      const modal = document.getElementById('modal');
-      modal.classList.add('open');
-      modal.scrollTop = 0;
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeModal() {
-      document.getElementById('modal').classList.remove('open');
-      document.body.style.overflow = '';
-      renderGallery();
-    }
-
-    function updateModal() {
-      const photo = filteredPhotos[activePhotoIdx];
-      const st = getPhotoState(photo.id);
-
-      const modalImg = document.getElementById('modalImg');
-      modalImg.classList.remove('zoomed');
-      modalImg.src = photo.src;
-
-      document.getElementById('modalYear').textContent = photo.year;
-      document.getElementById('modalTitle').textContent = photo.title;
-      document.getElementById('modalDesc').textContent = photo.desc;
-
-      document.getElementById('likeCount').textContent = st.likes;
-      document.getElementById('dislikeCount').textContent = st.dislikes;
-
-      document.getElementById('likeBtn').className = 'action-btn' + (st.userVote === 'like' ? ' active-like' : '');
-      document.getElementById('dislikeBtn').className = 'action-btn' + (st.userVote === 'dislike' ? ' active-dislike' : '');
-
-      const listEl = document.getElementById('commentList');
-      if (st.comments.length === 0) {
-        listEl.innerHTML = '<div style="color: var(--muted); font-size: 13px;">Поки немає коментарів. Впізнали когось? Напишіть першим!</div>';
-      } else {
-        listEl.innerHTML = st.comments.map(c => `
-          <div class="comment-item">
-            <div class="comment-author">${c.author}</div>
-            <div>${c.text}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    document.getElementById('modalImg').onclick = function () {
-      this.classList.toggle('zoomed');
-    };
-    document.getElementById('modalImg').oncontextmenu = () => false;
-
-    document.getElementById('likeBtn').onclick = () => {
-      const photo = filteredPhotos[activePhotoIdx];
-      const st = getPhotoState(photo.id);
-      if (st.userVote === 'like') { st.likes--; st.userVote = null; }
-      else { if (st.userVote === 'dislike') st.dislikes--; st.likes++; st.userVote = 'like'; }
-      saveState();
-      updateModal();
-    };
-
-    document.getElementById('dislikeBtn').onclick = () => {
-      const photo = filteredPhotos[activePhotoIdx];
-      const st = getPhotoState(photo.id);
-      if (st.userVote === 'dislike') { st.dislikes--; st.userVote = null; }
-      else { if (st.userVote === 'like') st.likes--; st.dislikes++; st.userVote = 'dislike'; }
-      saveState();
-      updateModal();
-    };
-
-    document.getElementById('commentForm').onsubmit = (e) => {
-      e.preventDefault();
-      const author = document.getElementById('commentAuthor').value.trim();
-      const text = document.getElementById('commentText').value.trim();
-      if (!author || !text) return;
-
-      const photo = filteredPhotos[activePhotoIdx];
-      const st = getPhotoState(photo.id);
-      st.comments.push({ author, text });
-      saveState();
-
-      document.getElementById('commentAuthor').value = '';
-      document.getElementById('commentText').value = '';
-      updateModal();
-    };
-
-    document.getElementById('closeModal').onclick = closeModal;
-    document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
-
-    document.getElementById('prevBtn').onclick = () => {
-      activePhotoIdx = (activePhotoIdx - 1 + filteredPhotos.length) % filteredPhotos.length;
-      updateModal();
-    };
-
-    document.getElementById('nextBtn').onclick = () => {
-      activePhotoIdx = (activePhotoIdx + 1) % filteredPhotos.length;
-      updateModal();
-    };
-
-    document.addEventListener('keydown', (e) => {
-      if (!document.getElementById('modal').classList.contains('open')) return;
-      if (e.key === 'Escape') closeModal();
-      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
-      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
-    });
-
-    updateStats();
-    renderTabs();
-    renderGallery();
-  </script>
-</body>
-</html>
+      },
+      {
+        id: 'ch2',
+        eyebrow: 'РОЗДІЛ 02 • ОСВІТА',
+        title: 'Школа',
+        description: 'Шкільні роки, випускні класи, вчителі, лінійки та будівля школи у різні десятиліття.',
+        photos: [
+          // Приклад додавання фото:
+          // { id: 'sh-1', title: 'Випуск 1975 року', year: '1975', desc: 'Учні біля школи.', src: 'назва_файлу.jpg' },
+        ]
+      },
+      {
+        id: 'ch3',
+        eyebrow: 'РОЗДІЛ 03 • АРХІТЕКТУРА ТА ПРИРОДА',
+        title: 'Вулиці та краєви
