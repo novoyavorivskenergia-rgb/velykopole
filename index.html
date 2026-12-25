@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Великополе: Історія нашого села у світлинах</title>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slateDark: '#0b141a',
+            surface: '#121f28',
+            surfaceHover: '#172733',
+            gold: '#e6c37a',
+            goldDim: '#b89652'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0b141a;
+      --surface: #121f28;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #e6c37a;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b141a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e313f;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2c475a;
+    }
+
+    /* Glassmorphic Navbar */
+    .glass-nav {
+      background: rgba(11, 20, 26, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Giant faded editorial chapter numbers */
+    .chapter-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(5.5rem, 11vw, 9rem);
+      line-height: 0.8;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.045);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* View fade-in animation */
+    .view-fade {
+      animation: viewFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 80% Centered Animated Photo Modal */
+    .photo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 10, 14, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .photo-modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .photo-modal-card {
+      width: 80vw;
+      max-width: 1120px;
+      height: 80vh;
+      max-height: 760px;
+      background: #101c24;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 195, 122, 0.08);
+      overflow: hidden;
+      display: flex;
+      transform: scale(0.84) translateY(20px);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+    }
+    .photo-modal-backdrop.active .photo-modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+      .photo-modal-card {
+        width: 90vw;
+        height: 84vh;
+        max-height: none;
+        flex-direction: column;
+      }
+    }
+
+    /* Reaction button active states */
+    .btn-react {
+      transition: all 0.2s ease;
+    }
+    .btn-react.liked {
+      background: rgba(230, 195, 122, 0.16);
+      border-color: rgba(230, 195, 122, 0.55);
+      color: #e6c37a;
+    }
+    .btn-react.disliked {
+      background: rgba(248, 113, 113, 0.15);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+    }
+
+    /* Subtle hover zoom for cards */
+    .img-zoom {
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .group:hover .img-zoom {
+      transform: scale(1.045);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-gold">
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR (Sticky Glassmorphic)
+  ========================================================= -->
+  <header class="glass-nav fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <button onclick="navigateHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-2.5 h-2.5 rounded-full bg-gold shadow-[0_0_10px_rgba(230,195,122,0.8)] group-hover:scale-125 transition-transform"></span>
+        <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-white">
+          Великополе <span class="text-gold/70 font-sans font-light mx-0.5">•</span> <span class="text-slate-300 font-sans text-sm sm:text-base font-medium">Фотоархів</span>
+        </span>
+      </button>
+
+      <!-- Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <button onclick="navigateToSection('hero')" class="hover:text-gold transition-colors">Історія</button>
+        <button onclick="navigateToSection('chapters')" class="hover:text-gold transition-colors">Архів</button>
+        <button onclick="navigateToSection('memories')" class="hover:text-gold transition-colors">Спогади</button>
+      </nav>
+
+      <!-- Share CTA -->
+      <button onclick="openShareModal()" class="px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-gold/40 text-gold bg-gold/10 hover:bg-gold hover:text-slateDark transition-all flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+        </svg>
+        <span class="hidden sm:inline">Надіслати фото у Viber/Telegram</span>
+        <span class="sm:hidden">Надіслати фото</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: MAIN LANDING PAGE (HOME)
+  ========================================================= -->
+  <div id="homeView" class="view-fade">
+    <!-- Hero Section with Layered Atmospheric SVG Landscape -->
+    <section id="hero" class="relative min-h-[84vh] flex items-center justify-center pt-24 pb-20 overflow-hidden">
+      <!-- Atmospheric SVG Village Panorama Background -->
+      <div class="absolute inset-0 z-0 pointer-events-none">
+        <svg class="w-full h-full object-cover" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#13212c"/>
+              <stop offset="42%" stop-color="#223442"/>
+              <stop offset="72%" stop-color="#3c3a3a"/>
+              <stop offset="100%" stop-color="#0b141a"/>
+            </linearGradient>
+            <radialGradient id="duskGlow" cx="68%" cy="44%" r="48%">
+              <stop offset="0%" stop-color="#e6c37a" stop-opacity="0.32"/>
+              <stop offset="50%" stop-color="#9e7647" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#0b141a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e6c37a" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#0b141a" stop-opacity="0.98"/>
+            </linearGradient>
+            <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b141a" stop-opacity="0"/>
+              <stop offset="55%" stop-color="#0b141a" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#0b141a" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <!-- Dusk Sky -->
+          <rect width="1440" height="820" fill="url(#skyGrad)"/>
+          <rect width="1440" height="820" fill="url(#duskGlow)"/>
+          <!-- Subtle Stars -->
+          <circle cx="220" cy="140" r="1.2" fill="#fff" opacity="0.45"/>
+          <circle cx="480" cy="95" r="1" fill="#e6c37a" opacity="0.5"/>
+          <circle cx="890" cy="130" r="1.4" fill="#fff" opacity="0.35"/>
+          <circle cx="1180" cy="110" r="1.1" fill="#fff" opacity="0.4"/>
+          <circle cx="1310" cy="180" r="1" fill="#e6c37a" opacity="0.4"/>
+
+          <!-- Far Misty Hills -->
+          <path d="M0,450 Q260,360 540,420 T1080,390 T1440,430 L1440,820 L0,820 Z" fill="#182732" opacity="0.85"/>
+          <!-- Mid Hills -->
+          <path d="M0,515 Q320,445 660,500 T1240,465 L1440,485 L1440,820 L0,820 Z" fill="#12202a"/>
+
+          <!-- Wooden Village Church Silhouette on the Ridge -->
+          <g transform="translate(970, 392)" fill="#0d171f">
+            <!-- Base church body -->
+            <rect x="14" y="42" width="52" height="36"/>
+            <polygon points="8,42 40,20 72,42"/>
+            <!-- Central dome & cross -->
+            <rect x="30" y="14" width="20" height="16"/>
+            <path d="M27,14 Q40,-6 53,14 Z"/>
+            <rect x="39" y="-13" width="2" height="12"/>
+            <rect x="35" y="-9" width="10" height="2"/>
+            <!-- Side cupolas -->
+            <path d="M12,34 Q18,22 24,34 Z"/>
+            <path d="M56,34 Q62,22 68,34 Z"/>
+            <!-- Warm lit windows -->
+            <rect x="37" y="49" width="6" height="10" rx="3" fill="#e6c37a" opacity="0.75"/>
+            <rect x="22" y="52" width="4" height="7" rx="2" fill="#e6c37a" opacity="0.45"/>
+            <rect x="54" y="52" width="4" height="7" rx="2" fill="#e6c37a" opacity="0.45"/>
+          </g>
+
+          <!-- Village Houses & Trees Silhouettes -->
+          <g fill="#0c161d">
+            <!-- Left village cottages -->
+            <polygon points="180,535 215,512 250,535 250,565 180,565"/>
+            <rect x="206" y="542" width="7" height="7" fill="#e6c37a" opacity="0.5"/>
+            <polygon points="285,548 312,530 340,548 340,572 285,572"/>
+            <rect x="305" y="553" width="6" height="6" fill="#e6c37a" opacity="0.4"/>
+            <!-- Trees -->
+            <ellipse cx="145" cy="540" rx="28" ry="38"/>
+            <ellipse cx="385" cy="542" rx="24" ry="34"/>
+            <ellipse cx="920" cy="480" rx="26" ry="35"/>
+            <ellipse cx="1075" cy="472" rx="30" ry="42"/>
+          </g>
+
+          <!-- Foreground Hill & Winding Village Path -->
+          <path d="M0,585 Q380,535 760,595 T1440,565 L1440,820 L0,820 Z" fill="#0d171f"/>
+          <path d="M680,820 Q740,680 860,610 Q940,565 995,525" fill="none" stroke="#e6c37a" stroke-width="2" stroke-opacity="0.16" stroke-dasharray="6 8"/>
+
+          <!-- Mist & Seamless Bottom Fade into #0b141a -->
+          <rect y="460" width="1440" height="360" fill="url(#mistGrad)"/>
+          <rect y="500" width="1440" height="320" fill="url(#bottomFade)"/>
+        </svg>
+      </div>
+
+      <!-- Hero Content -->
+      <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        <div class="inline-flex items-center gap-3 text-gold text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase mb-5">
+          <span class="w-8 h-px bg-gold/60"></span>
+          <span>Хроніка села</span>
+          <span class="w-8 h-px bg-gold/60"></span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-[1.12] tracking-tight mb-6 drop-shadow-sm">
+          Великополе:<br>
+          <span class="text-slate-100">Історія нашого села у світлинах</span>
+        </h1>
+
+        <p class="text-slate-300 text-base sm:text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed mb-9">
+          Цифровий архів спогадів, подій та людей нашого села у різні десятиліття
+        </p>
+
+        <!-- Stats Pill -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 py-3 rounded-full bg-surface/75 backdrop-blur-md border border-white/10 text-sm text-slate-200 shadow-xl">
+          <span><strong class="text-gold font-semibold">342</strong> світлини</span>
+          <span class="text-white/25">•</span>
+          <span><strong class="text-gold font-semibold">6</strong> епох</span>
+          <span class="text-white/25">•</span>
+          <span><strong class="text-gold font-semibold" id="totalMemoriesStat">128</strong> спогадів</span>
+        </div>
+
+        <div class="mt-10">
+          <button onclick="navigateToSection('chapters')" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-400 hover:text-gold transition-colors">
+            <span>Гортати епохи</span>
+            <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alternating Editorial Chapters (01, 02, 03) -->
+    <main id="chapters" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-24 sm:space-y-32">
+      <!-- Chapters injected by JS -->
+    </main>
+
+    <!-- Bottom Section: Memories & Discussion -->
+    <section id="memories" class="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-24">
+      <div class="border-t border-white/10 pt-16">
+        <div class="text-center mb-10">
+          <p class="text-gold text-xs font-semibold tracking-[0.22em] uppercase mb-2">— Голос громади —</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-4">Спогади та обговорення</h2>
+          <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+            Оцініть наш цифровий архів та поділіться власними спогадами про Великополе, рідних чи події минулих років.
+          </p>
+
+          <!-- Overall Archive Rating -->
+          <div class="mt-6 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-surface border border-white/10">
+            <span class="text-xs uppercase tracking-wider text-slate-400 mr-1">Оцінка архіву:</span>
+            <button id="archiveLikeBtn" onclick="toggleArchiveReaction('like')" class="btn-react flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/10 text-sm text-slate-200 hover:border-gold/50">
+              <span>👍</span> <span id="archiveLikeCount">1240</span>
+            </button>
+            <button id="archiveDislikeBtn" onclick="toggleArchiveReaction('dislike')" class="btn-react flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/10 text-sm text-slate-200 hover:border-red-400/50">
+              <span>👎</span> <span id="archiveDislikeCount">14</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Comment Form -->
+        <form id="archiveCommentForm" class="bg-surface border border-white/10 rounded-2xl p-5 sm:p-7 mb-8 shadow-xl">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div class="sm:col-span-1">
+              <label for="archiveAuthor" class="block text-xs font-medium text-slate-400 mb-1.5">Ваше ім'я</label>
+              <input id="archiveAuthor" type="text" required placeholder="Наприклад, Іван П."
+                class="w-full px-4 py-2.5 rounded-xl bg-slateDark border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="archiveCommentText" class="block text-xs font-medium text-slate-400 mb-1.5">Ваш спогад або коментар</label>
+              <textarea id="archiveCommentText" rows="2" required placeholder="Поділіться своїм спогадом про Великополе..."
+                class="w-full px-4 py-2.5 rounded-xl bg-slateDark border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <span class="text-xs text-slate-500">Коментар збережеться у вашому браузері миттєво.</span>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold text-slateDark font-semibold text-sm hover:bg-[#f0d08a] transition-colors shadow-lg shadow-gold/10">
+              Коментувати
+            </button>
+          </div>
+        </form>
+
+        <!-- Comments List -->
+        <div id="archiveCommentsList" class="space-y-4">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: CHAPTER / ALBUM PAGE (Compact Grid of Thumbnails)
+  ========================================================= -->
+  <div id="albumView" class="hidden pt-20 pb-24 min-h-screen view-fade">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <!-- Top Bar: Back Button + Quick Chapter Switcher Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-4 py-6 border-b border-white/10 mb-10">
+        <button onclick="navigateHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-white/10 text-sm text-slate-200 hover:border-gold/50 hover:text-gold transition-all">
+          <span>←</span>
+          <span>Назад на головну</span>
+        </button>
+
+        <div id="chapterSwitcherPills" class="flex items-center gap-2">
+          <!-- Pills 01, 02, 03 injected by JS -->
+        </div>
+      </div>
+
+      <!-- Editorial Chapter Intro -->
+      <div id="albumIntro" class="relative mb-12 max-w-3xl">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Neat Rows of Small Thumbnail Cards (4 cols desktop, 2-3 tablet/mobile) -->
+      <div id="albumGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================= -->
+  <footer class="border-t border-white/10 py-8 text-center text-xs sm:text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>Архів села Великополе • Збережемо пам'ять разом</span>
+      <button onclick="openShareModal()" class="text-gold/80 hover:text-gold transition-colors">
+        Поділитися старим фото у Viber / Telegram →
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERACTIVE 80% CENTERED ANIMATED PHOTO MODAL
+  ========================================================= -->
+  <div id="photoModalBackdrop" class="photo-modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="photo-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalPhotoTitle">
+      <!-- Left Side (~65% on desktop): Large Photo + Prev/Next + Counter -->
+      <div class="relative w-full lg:w-[65%] h-[44%] lg:h-full bg-[#070d12] flex items-center justify-center p-4 sm:p-6 select-none">
+        <!-- Counter Badge -->
+        <div id="modalPhotoCounter" class="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-200">
+          1 / 6
+        </div>
+
+        <!-- Mobile Close Button -->
+        <button onclick="closePhotoModal()" aria-label="Закрити" class="lg:hidden absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 border border-white/15 text-white flex items-center justify-center hover:bg-gold hover:text-slateDark transition-colors">
+          ✕
+        </button>
+
+        <!-- Prev Arrow -->
+        <button onclick="navigateModalPhoto(-1)" aria-label="Попереднє фото"
+          class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-2xl flex items-center justify-center hover:bg-gold hover:text-slateDark hover:border-gold transition-all">
+          ‹
+        </button>
+
+        <!-- Main Image -->
+        <img id="modalPhotoImg" src="" alt="" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
+
+        <!-- Next Arrow -->
+        <button onclick="navigateModalPhoto(1)" aria-label="Наступне фото"
+          class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-2xl flex items-center justify-center hover:bg-gold hover:text-slateDark hover:border-gold transition-all">
+          ›
+        </button>
+      </div>
+
+      <!-- Right Side (~35% on desktop): Details, Reactions, Comments -->
+      <div class="w-full lg:w-[35%] h-[56%] lg:h-full flex flex-col bg-surface border-t lg:border-t-0 lg:border-l border-white/10">
+        <!-- Header & Close (Desktop) -->
+        <div class="p-4 sm:p-5 border-b border-white/10 flex items-start justify-between gap-3">
+          <div>
+            <span id="modalPhotoYear" class="inline-block px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold text-xs font-semibold mb-1.5">
+              1974
+            </span>
+            <h3 id="modalPhotoTitle" class="font-serif text-lg sm:text-xl font-bold text-white leading-snug">
+              Назва світлини
+            </h3>
+          </div>
+          <button onclick="closePhotoModal()" aria-label="Закрити" class="hidden lg:flex w-9 h-9 shrink-0 rounded-full bg-white/5 border border-white/10 text-slate-300 items-center justify-center hover:bg-gold hover:text-slateDark hover:border-gold transition-colors">
+            ✕
+          </button>
+        </div>
+
+        <!-- Scrollable Description + Reactions + Comments -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+          <p id="modalPhotoDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+
+          <!-- Per-photo Like / Dislike -->
+          <div class="flex items-center gap-2.5 pt-1">
+            <button id="modalLikeBtn" onclick="togglePhotoReaction('like')" class="btn-react flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slateDark border border-white/10 text-xs sm:text-sm text-slate-200 hover:border-gold/50">
+              <span>👍</span> <span id="modalLikeCount">0</span>
+            </button>
+            <button id="modalDislikeBtn" onclick="togglePhotoReaction('dislike')" class="btn-react flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slateDark border border-white/10 text-xs sm:text-sm text-slate-200 hover:border-red-400/50">
+              <span>👎</span> <span id="modalDislikeCount">0</span>
+            </button>
+          </div>
+
+          <!-- Per-photo Comments List -->
+          <div class="pt-3 border-t border-white/10">
+            <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-3">
+              Коментарі (<span id="modalCommentsCount">0</span>)
+            </h4>
+            <div id="modalCommentsList" class="space-y-2.5">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-photo Comment Form (Pinned to Bottom) -->
+        <form id="photoCommentForm" class="p-3.5 sm:p-4 border-t border-white/10 bg-[#0d171f] space-y-2">
+          <input id="photoCommentAuthor" type="text" required placeholder="Ваше ім'я"
+            class="w-full px-3 py-1.5 rounded-lg bg-slateDark border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold">
+          <div class="flex gap-2">
+            <input id="photoCommentText" type="text" required placeholder="Написати коментар до фото..."
+              class="flex-1 px-3 py-1.5 rounded-lg bg-slateDark border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-gold text-slateDark font-semibold text-xs hover:bg-[#f0d08a] transition-colors shrink-0">
+              Надіслати
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SHARE PHOTO MODAL (Viber / Telegram Instructions)
+  ========================================================= -->
+  <div id="shareModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/75 backdrop-blur-md p-4" onclick="if(event.target===this) closeShareModal()">
+    <div class="bg-surface border border-white/15 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="closeShareModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 text-slate-300 hover:bg-gold hover:text-slateDark flex items-center justify-center transition-colors">✕</button>
+      <p class="text-gold text-xs font-semibold tracking-[0.2em] uppercase mb-1.5">— Доповнити архів —</p>
+      <h3 class="font-serif text-2xl font-bold text-white mb-3">Надішліть старе фото</h3>
+      <p class="text-sm text-slate-300 leading-relaxed mb-5">
+        Маєте вдома старі світлини Великополя, школи, свят чи родинних подій? Сфотографуйте їх при денному світлі або відскануйте та надішліть нам разом із приблизним роком та коротким підписом.
+      </p>
+      <div class="space-y-2.5 mb-5">
+        <a href="https://t.me/" target="_blank" rel="noopener" class="flex items-center justify-between px-4 py-3 rounded-xl bg-[#229ED9]/15 border border-[#229ED9]/35 text-white hover:bg-[#229ED9]/25 transition-colors">
+          <span class="font-medium text-sm">Написати у Telegram</span>
+          <span class="text-xs text-[#7cc9f0]">@velykopole_archive →</span>
+        </a>
+        <a href="viber://chat" class="flex items-center justify-between px-4 py-3 rounded-xl bg-[#7360F2]/15 border border-[#7360F2]/35 text-white hover:bg-[#7360F2]/25 transition-colors">
+          <span class="font-medium text-sm">Надіслати у Viber</span>
+          <span class="text-xs text-[#b5a9fa]">Спільнота Великополя →</span>
+        </a>
+      </div>
+      <p class="text-xs text-slate-500 text-center">Усі світлини публікуються із зазначенням родинного архіву за бажанням власника.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC & VINTAGE SVG GENERATOR
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. VINTAGE SVG PHOTOGRAPHIC ILLUSTRATION GENERATOR
+    // Generates crisp, atmospheric sepia/B&W/retro-color scenes
+    // with film grain, vignette, and vintage framing offline.
+    // ---------------------------------------------------------
+    function generateVintagePhoto({ tone = 'sepia', scene = 'street', year = '1954', label = '' }) {
+      const palettes = {
+        sepia: {
+          sky1: '#d8ccb8', sky2: '#b8a386', mid: '#877259', dark: '#3e3123', accent: '#efe6d5', grain: 0.14
+        },
+        bw: {
+          sky1: '#d5d8dc', sky2: '#a6adb5', mid: '#6e7680', dark: '#23282e', accent: '#f1f3f5', grain: 0.16
+        },
+        retro: {
+          sky1: '#c4d4d0', sky2: '#d9c8a9', mid: '#6f7d65', dark: '#2e352b', accent: '#d46a4c', grain: 0.11
+        }
+      };
+      const p = palettes[tone] || palettes.sepia;
+
+      let sceneMarkup = '';
+      if (scene === 'street') {
+        sceneMarkup = `
+          <path d="M0,330 Q220,285 450,315 T800,300 L800,600 L0,600 Z" fill="${p.mid}"/>
+          <path d="M290,600 Q370,450 430,360 L470,360 Q460,460 540,600 Z" fill="${p.sky2}" opacity="0.7"/>
+          <polygon points="80,360 175,280 270,360 270,460 80,460" fill="${p.dark}"/>
+          <rect x="135" y="385" width="32" height="36" fill="${p.accent}" opacity="0.65"/>
+          <rect x="195" y="385" width="32" height="36" fill="${p.accent}" opacity="0.55"/>
+          <polygon points="560,375 645,305 730,375 730,465 560,465" fill="${p.dark}" opacity="0.88"/>
+          <path d="M0,455 L290,445 M530,450 L800,460" stroke="${p.dark}" stroke-width="8" stroke-dasharray="18 10"/>
+          <circle cx="425" cy="435" r="14" fill="${p.dark}"/>
+          <rect x="415" y="450" width="20" height="38" rx="6" fill="${p.dark}"/>
+        `;
+      } else if (scene === 'school') {
+        sceneMarkup = `
+          <rect x="90" y="130" width="620" height="340" fill="${p.mid}"/>
+          <rect x="140" y="170" width="80" height="100" fill="${p.dark}" opacity="0.65"/>
+          <rect x="260" y="170" width="80" height="100" fill="${p.dark}" opacity="0.65"/>
+          <rect x="460" y="170" width="80" height="100" fill="${p.dark}" opacity="0.65"/>
+          <rect x="580" y="170" width="80" height="100" fill="${p.dark}" opacity="0.65"/>
+          <rect x="360" y="210" width="80" height="160" fill="${p.dark}"/>
+          <rect x="0" y="450" width="800" height="150" fill="${p.dark}" opacity="0.85"/>
+          <!-- Group of graduates silhouettes -->
+          ${[160,215,270,325,380,435,490,545,600,655].map((x, i) => `
+            <circle cx="${x}" cy="${385 + (i % 2) * 14}" r="16" fill="${p.accent}" opacity="0.85"/>
+            <path d="M${x-20},${455} Q${x},${402 + (i % 2) * 14} ${x+20},${455} Z" fill="${p.dark}"/>
+          `).join('')}
+        `;
+      } else if (scene === 'choir') {
+        sceneMarkup = `
+          <rect x="70" y="160" width="660" height="290" fill="${p.mid}" opacity="0.85"/>
+          <polygon points="40,165 400,95 760,165" fill="${p.dark}"/>
+          <rect x="90" y="440" width="620" height="45" fill="${p.dark}"/>
+          <!-- Choir singers in vyshyvanka accents -->
+          ${[180,250,320,390,460,530,600].map((x, i) => `
+            <circle cx="${x}" cy="${325 + (i%2)*8}" r="18" fill="${p.sky1}"/>
+            <rect x="${x-22}" y="${346 + (i%2)*8}" width="44" height="94" rx="10" fill="${p.accent}" opacity="0.9"/>
+            <rect x="${x-6}" y="${354 + (i%2)*8}" width="12" height="55" fill="${p.dark}" opacity="0.7"/>
+          `).join('')}
+        `;
+      } else if (scene === 'harvest') {
+        sceneMarkup = `
+          <path d="M0,340 Q240,290 500,330 T800,310 L800,600 L0,600 Z" fill="${p.mid}"/>
+          <circle cx="620" cy="175" r="46" fill="${p.accent}" opacity="0.65"/>
+          <!-- Haystacks -->
+          <path d="M120,460 Q180,355 240,460 Z" fill="${p.dark}"/>
+          <path d="M290,475 Q360,350 430,475 Z" fill="${p.dark}" opacity="0.9"/>
+          <path d="M510,465 Q575,365 640,465 Z" fill="${p.dark}" opacity="0.82"/>
+          <rect x="0" y="460" width="800" height="140" fill="${p.dark}" opacity="0.75"/>
+        `;
+      } else if (scene === 'church') {
+        sceneMarkup = `
+          <path d="M0,410 Q320,350 800,400 L800,600 L0,600 Z" fill="${p.mid}"/>
+          <g transform="translate(290, 170)" fill="${p.dark}">
+            <rect x="40" y="130" width="140" height="120"/>
+            <polygon points="20,130 110,65 200,130"/>
+            <rect x="82" y="42" width="56" height="40"/>
+            <path d="M74,42 Q110,-12 146,42 Z"/>
+            <rect x="108" y="-32" width="4" height="28"/>
+            <rect x="98" y="-22" width="24" height="4"/>
+            <rect x="96" y="160" width="28" height="46" rx="14" fill="${p.accent}" opacity="0.6"/>
+          </g>
+        `;
+      } else {
+        // Panorama / Valley
+        sceneMarkup = `
+          <path d="M0,310 Q200,235 420,295 T800,260 L800,600 L0,600 Z" fill="${p.mid}" opacity="0.8"/>
+          <path d="M0,410 Q280,340 540,405 T800,380 L800,600 L0,600 Z" fill="${p.dark}" opacity="0.85"/>
+          <path d="M0,500 Q350,450 800,510 L800,600 L0,600 Z" fill="${p.dark}"/>
+          <circle cx="210" cy="170" r="38" fill="${p.accent}" opacity="0.5"/>
+        `;
+      }
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${p.sky1}"/>
+              <stop offset="100%" stop-color="${p.sky2}"/>
+            </linearGradient>
+            <radialGradient id="vig" cx="50%" cy="50%" r="70%">
+              <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#0b0805" stop-opacity="0.58"/>
+            </radialGradient>
+            <filter id="grain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg)"/>
+          ${sceneMarkup}
+          <!-- Film grain overlay -->
+          <rect width="800" height="600" filter="url(#grain)" opacity="${p.grain}"/>
+          <!-- Vignette -->
+          <rect width="800" height="600" fill="url(#vig)"/>
+          <!-- Vintage inner border -->
+          <rect x="18" y="18" width="764" height="564" fill="none" stroke="${p.accent}" stroke-opacity="0.28" stroke-width="2"/>
+          <!-- Subtle date stamp -->
+          <text x="756" y="566" text-anchor="end" font-family="Georgia, serif" font-size="22" fill="${p.accent}" opacity="0.72">${year}</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    // ---------------------------------------------------------
+    // 2. ARCHIVE DATA (3 Editorial Chapters, 6 Photos Each)
+    // ---------------------------------------------------------
+    const chaptersData = [
+      {
+        id: 'ch1',
+        number: '01',
+        eyebrow: '1950-ТІ — ПОЧАТОК ТА ТРАДИЦІЇ',
+        title: 'Стара сільська вулиця та побут',
+        description: 'Унікальні повоєнні кадри центральної дороги села, дерев’яних хат під стріхою та щоденної праці мешканців. Миті, що зафіксували автентичне життя покоління наших дідусів і бабусь.',
+        cover: generateVintagePhoto({ tone: 'sepia', scene: 'street', year: '1954' }),
+        initialLikes: 248,
+        initialDislikes: 4,
+        featuredComment: {
+          author: 'Ганна К.',
+          text: 'Це ж хата мого дідуся біля старої дороги! Пам’ятаю цей тин і яблуні поруч.'
+        },
+        photos: [
+          {
+            id: 'p1_1', year: 1952, title: 'Центральна вулиця Великополя',
+            desc: 'Ґрунтова дорога після літнього дощу, дерев’яні тини та хати вздовж центрального шляху. З родинного архіву Кравців.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'street', year: '1952' }),
+            likes: 64, dislikes: 1,
+            comments: [{ author: 'Ганна К.', text: 'Тут ще немає асфальту, але як затишно!' }]
+          },
+          {
+            id: 'p1_2', year: 1954, title: 'Жнива за селом',
+            desc: 'Косовиця та складання копиць сіна на східному схилі пагорба. Працювали цілими родинами.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'harvest', year: '1954' }),
+            likes: 52, dislikes: 0,
+            comments: []
+          },
+          {
+            id: 'p1_3', year: 1956, title: 'Стара дерев’яна церква',
+            desc: 'Вигляд на храм із боку старого саду. Світлина зроблена восени 1956 року.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'church', year: '1956' }),
+            likes: 89, dislikes: 1,
+            comments: [{ author: 'Олег М.', text: 'Неймовірна архітектура, дякую за це фото.' }]
+          },
+          {
+            id: 'p1_4', year: 1957, title: 'Околиця біля пагорба',
+            desc: 'Панорама західної частини села на світанку. Видно дахи перших повоєнних будівель.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'panorama', year: '1957' }),
+            likes: 41, dislikes: 0,
+            comments: []
+          },
+          {
+            id: 'p1_5', year: 1958, title: 'Толока на будівництві хати',
+            desc: 'Сусіди допомагають зводити новий зруб. Традиція взаємодопомоги у Великополі.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'street', year: '1958' }),
+            likes: 58, dislikes: 2,
+            comments: []
+          },
+          {
+            id: 'p1_6', year: 1959, title: 'Осінні поля Великополя',
+            desc: 'Кінець вересня, зібраний врожай та тихий вечір над долиною.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'harvest', year: '1959' }),
+            likes: 37, dislikes: 0,
+            comments: []
+          }
+        ]
+      },
+      {
+        id: 'ch2',
+        number: '02',
+        eyebrow: '1970-ТІ — ШКОЛА ТА СВЯТА',
+        title: 'Випускники, вчителі та обжинки',
+        description: 'Епоха розквіту сільської школи, гучних святкувань обжинків та колективних толок. Світлини, на яких майже кожна родина Великополя впізнає своїх батьків, друзів чи вчителів.',
+        cover: generateVintagePhoto({ tone: 'bw', scene: 'school', year: '1974' }),
+        initialLikes: 315,
+        initialDislikes: 7,
+        featuredComment: {
+          author: 'Петро С.',
+          text: 'Пам’ятаю цей випуск! Василь Іванович тоді був директором школи.'
+        },
+        photos: [
+          {
+            id: 'p2_1', year: 1971, title: 'Випускний клас 1971 року',
+            desc: 'Урочисте фото випускників та педагогічного колективу на ґанку Великопільської школи.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'school', year: '1971' }),
+            likes: 94, dislikes: 1,
+            comments: [{ author: 'Петро С.', text: 'Третій зліва у верхньому ряду — мій дядько!' }]
+          },
+          {
+            id: 'p2_2', year: 1973, title: 'Святкування обжинків',
+            desc: 'Урочисте завершення жнив, пісні та частування просто неба біля клубу.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'harvest', year: '1973' }),
+            likes: 61, dislikes: 2,
+            comments: []
+          },
+          {
+            id: 'p2_3', year: 1974, title: 'Перший дзвоник у школі',
+            desc: 'Першокласники з букетами айстр на шкільному подвір’ї. Вересень 1974 року.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'school', year: '1974' }),
+            likes: 77, dislikes: 0,
+            comments: [{ author: 'Наталія В.', text: 'Такі щирі обличчя, справжня історія.' }]
+          },
+          {
+            id: 'p2_4', year: 1976, title: 'Шкільна екскурсія на пагорб',
+            desc: 'Учні старших класів під час весняного походу околицями Великополя.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'panorama', year: '1976' }),
+            likes: 48, dislikes: 1,
+            comments: []
+          },
+          {
+            id: 'p2_5', year: 1978, title: 'Весняне свято біля клубу',
+            desc: 'Спільний виступ учнів та місцевих музикантів на сільській сцені.',
+            src: generateVintagePhoto({ tone: 'sepia', scene: 'choir', year: '1978' }),
+            likes: 55, dislikes: 0,
+            comments: []
+          },
+          {
+            id: 'p2_6', year: 1979, title: 'Випуск 1979 року',
+            desc: 'Пам’ятна світлина перед вступом у доросле життя. З альбому Марії Іванівни.',
+            src: generateVintagePhoto({ tone: 'bw', scene: 'school', year: '1979' }),
+            likes: 83, dislikes: 1,
+            comments: []
+          }
+        ]
+      },
+      {
+        id: 'ch3',
+        number: '03',
+        eyebrow: '1990-ТІ — НОВИЙ ЧАС ТА КУЛЬТУРА',
+        title: 'Сільський хор та відновлення традицій',
+        description: 'Відродження культурного життя, виступи місцевого ансамблю у традиційних вишитих строях, спільні свята та дбайливе збереження дерев’яної церкви й давніх звичаїв.',
+        cover: generateVintagePhoto({ tone: 'retro', scene: 'choir', year: '1993' }),
+        initialLikes: 192,
+        initialDislikes: 2,
+        featuredComment: {
+          author: 'Олена М.',
+          text: 'Моя мама співала в цьому хорі, неймовірні спогади з дитинства!'
+        },
+        photos: [
+          {
+            id: 'p3_1', year: 1991, title: 'Перший виступ оновленого хору',
+            desc: 'Сільський ансамбль у вишиванках під час святкування Дня Незалежності.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'choir', year: '1991' }),
+            likes: 73, dislikes: 0,
+            comments: [{ author: 'Олена М.', text: 'Пам’ятаю ці вишиті сорочки, їх шили власноруч.' }]
+          },
+          {
+            id: 'p3_2', year: 1993, title: 'Храмове свято у Великополі',
+            desc: 'Урочиста хода та святкова літургія біля нашої дерев’яної церкви.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'church', year: '1993' }),
+            likes: 88, dislikes: 1,
+            comments: []
+          },
+          {
+            id: 'p3_3', year: 1994, title: 'Осінній ярмарок на площі',
+            desc: 'Мешканці села зібралися на традиційний осінній ярмарок із домашніми смаколиками.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'street', year: '1994' }),
+            likes: 49, dislikes: 0,
+            comments: []
+          },
+          {
+            id: 'p3_4', year: 1996, title: 'Панорама села на плівку Kodak',
+            desc: 'Теплі кольори 90-х: вигляд на Великополе з південного пагорба.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'panorama', year: '1996' }),
+            likes: 66, dislikes: 0,
+            comments: []
+          },
+          {
+            id: 'p3_5', year: 1998, title: 'Концерт до Дня села',
+            desc: 'Виступ вокального колективу на літній сцені. Повний зал глядачів.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'choir', year: '1998' }),
+            likes: 57, dislikes: 1,
+            comments: []
+          },
+          {
+            id: 'p3_6', year: 1999, title: 'Зустріч випускників',
+            desc: 'Через двадцять років після закінчення школи — тепла зустріч на знайомому подвір’ї.',
+            src: generateVintagePhoto({ tone: 'retro', scene: 'school', year: '1999' }),
+            likes: 62, dislikes: 0,
+            comments: []
+          }
+        ]
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 3. LOCALSTORAGE STATE MANAGEMENT
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'velykopole_archive_state_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { /* fallback to default */ }
+
+      return {
+        archiveRating: { likes: 1240, dislikes: 14, userVote: null },
+        archiveComments: [
+          {
+            author: 'Михайло К.',
+            date: '2 дні тому',
+            text: 'Неймовірний архів! Дякую всім, хто збирав ці світлини. Маю вдома фото 1965 року, обов’язково надішлю.'
+          },
+          {
+            author: 'Марія С.',
+            date: '5 днів тому',
+            text: 'Як тепло на душі від цих кадрів. Це справжня пам’ять для наших дітей і онуків.'
+          }
+        ],
+        chapterVotes: {}, // { ch1: { likes, dislikes, userVote } }
+        photoState: {}    // { p1_1: { likes, dislikes, userVote, comments: [] } }
+      };
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function getChapterStats(ch) {
+      if (!appState.chapterVotes[ch.id]) {
+        appState.chapterVotes[ch.id] = {
+          likes: ch.initialLikes,
+          dislikes: ch.initialDislikes,
+          userVote: null
+        };
+      }
+      return appState.chapterVotes[ch.id];
+    }
+
+    function getPhotoStats(photo) {
+      if (!appState.photoState[photo.id]) {
+        appState.photoState[photo.id] = {
+          likes: photo.likes,
+          dislikes: photo.dislikes,
+          userVote: null,
+          comments: [...photo.comments]
+        };
+      }
+      return appState.photoState[photo.id];
+    }
+
+    // ---------------------------------------------------------
+    // 4. RENDERING VIEW 1 (HOME)
+    // ---------------------------------------------------------
+    function renderHomeChapters() {
+      const container = document.getElementById('chapters');
+      container.innerHTML = chaptersData.map((ch, idx) => {
+        const stats = getChapterStats(ch);
+        const totalComments = ch.photos.reduce((sum, p) => sum + getPhotoStats(p).comments.length, 0) + 12;
+        const isReversed = idx % 2 === 1; // Chapter 02: Image Left, Text Right
+
+        return `
+          <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- Text Column -->
+            <div class="lg:col-span-6 relative ${isReversed ? 'lg:order-2' : 'lg:order-1'}">
+              <div class="chapter-num -mb-10 sm:-mb-12 -ml-2">${ch.number}</div>
+              <div class="relative z-10 pl-1 sm:pl-4">
+                <div class="flex items-center gap-3 text-gold text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+                  <span class="w-6 h-px bg-gold/60"></span>
+                  <span>${ch.eyebrow}</span>
+                </div>
+
+                <h2 onclick="openChapter('${ch.id}')" class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight mb-4 cursor-pointer hover:text-gold transition-colors">
+                  ${ch.title}
+                </h2>
+
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                  ${ch.description}
+                </p>
+
+                <!-- Chapter Reactions & Comment Count -->
+                <div class="flex flex-wrap items-center gap-2.5 mb-5">
+                  <button onclick="toggleChapterReaction('${ch.id}', 'like')" class="btn-react ${stats.userVote === 'like' ? 'liked' : ''} flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border border-white/10 text-xs sm:text-sm text-slate-200 hover:border-gold/50">
+                    <span>👍</span> <span>${stats.likes}</span>
+                  </button>
+                  <button onclick="toggleChapterReaction('${ch.id}', 'dislike')" class="btn-react ${stats.userVote === 'dislike' ? 'disliked' : ''} flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border border-white/10 text-xs sm:text-sm text-slate-200 hover:border-red-400/50">
+                    <span>👎</span> <span>${stats.dislikes}</span>
+                  </button>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm text-slate-400">
+                    💬 ${totalComments} коментарів
+                  </span>
+                </div>
+
+                <!-- Featured Comment Quote Card -->
+                <div class="bg-surface/80 border border-white/10 rounded-xl p-4 mb-6">
+                  <p class="text-xs sm:text-sm text-slate-300 italic leading-relaxed">
+                    <span class="not-italic font-semibold text-gold">${ch.featuredComment.author}:</span> «${ch.featuredComment.text}»
+                  </p>
+                </div>
+
+                <!-- Open Album Button -->
+                <button onclick="openChapter('${ch.id}')" class="inline-flex items-center gap-2.5 text-sm font-semibold text-gold hover:text-white group transition-colors">
+                  <span>Відкрити фотоальбом (${ch.photos.length} фото)</span>
+                  <span class="group-hover:translate-x-1.5 transition-transform">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Image Column -->
+            <div class="lg:col-span-6 ${isReversed ? 'lg:order-1' : 'lg:order-2'}">
+              <div onclick="openChapter('${ch.id}')" class="group relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl cursor-pointer aspect-[4/3] bg-surface">
+                <img src="${ch.cover}" alt="${ch.title}" class="w-full h-full object-cover img-zoom">
+                <div class="absolute inset-0 bg-gradient-to-t from-slateDark/80 via-transparent to-transparent opacity-70 group-hover:opacity-45 transition-opacity"></div>
+                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-xs font-medium text-gold">
+                    Розділ ${ch.number}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-xs text-white opacity-90 group-hover:bg-gold group-hover:text-slateDark transition-colors">
+                    Переглянути альбом →
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleChapterReaction(chId, type) {
+      const ch = chaptersData.find(c => c.id === chId);
+      const stats = getChapterStats(ch);
+      if (stats.userVote === type) {
+        stats[type === 'like' ? 'likes' : 'dislikes']--;
+        stats.userVote = null;
+      } else {
+        if (stats.userVote) {
+          stats[stats.userVote === 'like' ? 'likes' : 'dislikes']--;
+        }
+        stats[type === 'like' ? 'likes' : 'dislikes']++;
+        stats.userVote = type;
+      }
+      saveState();
+      renderHomeChapters();
+    }
+
+    // Archive-level rating & comments
+    function renderArchiveMemories() {
+      const { likes, dislikes, userVote } = appState.archiveRating;
+      document.getElementById('archiveLikeCount').textContent = likes;
+      document.getElementById('archiveDislikeCount').textContent = dislikes;
+      document.getElementById('archiveLikeBtn').classList.toggle('liked', userVote === 'like');
+      document.getElementById('archiveDislikeBtn').classList.toggle('disliked', userVote === 'dislike');
+
+      const listEl = document.getElementById('archiveCommentsList');
+      listEl.innerHTML = appState.archiveComments.map(c => `
+        <div class="bg-surface/75 border border-white/10 rounded-xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-semibold text-sm text-gold">${escapeHtml(c.author)}</span>
+            <span class="text-xs text-slate-500">${escapeHtml(c.date)}</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('totalMemoriesStat').textContent = 126 + appState.archiveComments.length;
+    }
+
+    function toggleArchiveReaction(type) {
+      const r = appState.archiveRating;
+      if (r.userVote === type) {
+        r[type === 'like' ? 'likes' : 'dislikes']--;
+        r.userVote = null;
+      } else {
+        if (r.userVote) r[r.userVote === 'like' ? 'likes' : 'dislikes']--;
+        r[type === 'like' ? 'likes' : 'dislikes']++;
+        r.userVote = type;
+      }
+      saveState();
+      renderArchiveMemories();
+    }
+
+    document.getElementById('archiveCommentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const author = document.getElementById('archiveAuthor').value.trim();
+      const text = document.getElementById('archiveCommentText').value.trim();
+      if (!author || !text) return;
+
+      appState.archiveComments.unshift({ author, text, date: 'Щойно' });
+      saveState();
+      renderArchiveMemories();
+      e.target.reset();
+    });
+
+    // ---------------------------------------------------------
+    // 5. NAVIGATION BETWEEN VIEW 1 (HOME) & VIEW 2 (ALBUM)
+    // ---------------------------------------------------------
+    let activeChapterId = null;
+
+    function navigateHome() {
+      activeChapterId = null;
+      document.getElementById('albumView').classList.add('hidden');
+      const home = document.getElementById('homeView');
+      home.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderHomeChapters();
+    }
+
+    function navigateToSection(sectionId) {
+      if (activeChapterId !== null) {
+        document.getElementById('albumView').classList.add('hidden');
+        document.getElementById('homeView').classList.remove('hidden');
+        activeChapterId = null;
+      }
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
+    }
+
+    function openChapter(chId) {
+      activeChapterId = chId;
+      document.getElementById('homeView').classList.add('hidden');
+      const albumView = document.getElementById('albumView');
+      albumView.classList.remove('hidden');
+      // Re-trigger smooth fade-in
+      albumView.classList.remove('view-fade');
+      void albumView.offsetWidth;
+      albumView.classList.add('view-fade');
+
+      renderAlbumView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAlbumView() {
+      const ch = chaptersData.find(c => c.id === activeChapterId);
+      if (!ch) return;
+
+      // Switcher pills (01, 02, 03)
+      const pillsEl = document.getElementById('chapterSwitcherPills');
+      pillsEl.innerHTML = chaptersData.map(item => `
+        <button onclick="openChapter('${item.id}')"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all ${
+            item.id === ch.id
+              ? 'bg-gold text-slateDark border-gold shadow-md shadow-gold/15'
+              : 'bg-surface text-slate-300 border-white/10 hover:border-gold/50 hover:text-gold'
+          }">
+          ${item.number}
+        </button>
+      `).join('');
+
+      // Editorial Intro
+      document.getElementById('albumIntro').innerHTML = `
+        <div class="chapter-num -mb-10 sm:-mb-12 -ml-1">${ch.number}</div>
+        <div class="relative z-10 pl-1 sm:pl-3">
+          <div class="flex items-center gap-3 text-gold text-xs font-semibold tracking-[0.2em] uppercase mb-2.5">
+            <span class="w-6 h-px bg-gold/60"></span>
+            <span>${ch.eyebrow}</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">${ch.title}</h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">${ch.description}</p>
+        </div>
+      `;
+
+      // Neat Rows of Small Thumbnail Cards
+      const gridEl = document.getElementById('albumGrid');
+      gridEl.innerHTML = ch.photos.map((photo, index) => {
+        const stats = getPhotoStats(photo);
+        return `
+          <article onclick="openPhotoModal(${index})"
+            class="group bg-surface border border-white/10 rounded-xl overflow-hidden cursor-pointer hover:border-gold/45 hover:-translate-y-1 transition-all duration-300 shadow-lg flex flex-col">
+            <div class="relative aspect-[4/3] overflow-hidden bg-slateDark">
+              <img src="${photo.src}" alt="${photo.title}" loading="lazy" class="w-full h-full object-cover img-zoom">
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-gold">
+                ${photo.year}
+              </span>
+            </div>
+            <div class="p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+              <h3 class="font-serif text-sm sm:text-[15px] font-semibold text-white group-hover:text-gold transition-colors line-clamp-2 leading-snug">
+                ${photo.title}
+              </h3>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/5">
+                <span>👍 ${stats.likes}</span>
+                <span>💬 ${stats.comments.length}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 6. 80% CENTERED ANIMATED PHOTO MODAL
+    // ---------------------------------------------------------
+    let activePhotoIndex = 0;
+
+    function openPhotoModal(index) {
+      activePhotoIndex = index;
+      updatePhotoModalContent();
+      const backdrop = document.getElementById('photoModalBackdrop');
+      backdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoModal() {
+      const backdrop = document.getElementById('photoModalBackdrop');
+      backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+      if (activeChapterId) renderAlbumView(); // Refresh mini counters on thumbnails
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === document.getElementById('photoModalBackdrop')) {
+        closePhotoModal();
+      }
+    }
+
+    function navigateModalPhoto(delta) {
+      const ch = chaptersData.find(c => c.id === activeChapterId);
+      if (!ch) return;
+      activePhotoIndex = (activePhotoIndex + delta + ch.photos.length) % ch.photos.length;
+      updatePhotoModalContent();
+    }
+
+    function updatePhotoModalContent() {
+      const ch = chaptersData.find(c => c.id === activeChapterId);
+      if (!ch) return;
+      const photo = ch.photos[activePhotoIndex];
+      const stats = getPhotoStats(photo);
+
+      document.getElementById('modalPhotoCounter').textContent = `${activePhotoIndex + 1} / ${ch.photos.length}`;
+      document.getElementById('modalPhotoImg').src = photo.src;
+      document.getElementById('modalPhotoImg').alt = photo.title;
+      document.getElementById('modalPhotoYear').textContent = photo.year;
+      document.getElementById('modalPhotoTitle').textContent = photo.title;
+      document.getElementById('modalPhotoDesc').textContent = photo.desc;
+
+      document.getElementById('modalLikeCount').textContent = stats.likes;
+      document.getElementById('modalDislikeCount').textContent = stats.dislikes;
+      document.getElementById('modalLikeBtn').classList.toggle('liked', stats.userVote === 'like');
+      document.getElementById('modalDislikeBtn').classList.toggle('disliked', stats.userVote === 'dislike');
+
+      document.getElementById('modalCommentsCount').textContent = stats.comments.length;
+      const listEl = document.getElementById('modalCommentsList');
+      if (!stats.comments.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 italic">Поки немає коментарів. Будьте першим, хто впізнав це місце або людей!</p>`;
+      } else {
+        listEl.innerHTML = stats.comments.map(c => `
+          <div class="bg-slateDark/80 border border-white/5 rounded-lg p-2.5">
+            <div class="text-xs font-semibold text-gold mb-0.5">${escapeHtml(c.author)}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function togglePhotoReaction(type) {
+      const ch = chaptersData.find(c => c.id === activeChapterId);
+      if (!ch) return;
+      const stats = getPhotoStats(ch.photos[activePhotoIndex]);
+      if (stats.userVote === type) {
+        stats[type === 'like' ? 'likes' : 'dislikes']--;
+        stats.userVote = null;
+      } else {
+        if (stats.userVote) stats[stats.userVote === 'like' ? 'likes' : 'dislikes']--;
+        stats[type === 'like' ? 'likes' : 'dislikes']++;
+        stats.userVote = type;
+      }
+      saveState();
+      updatePhotoModalContent();
+    }
+
+    document.getElementById('photoCommentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ch = chaptersData.find(c => c.id === activeChapterId);
+      if (!ch) return;
+      const author = document.getElementById('photoCommentAuthor').value.trim();
+      const text = document.getElementById('photoCommentText').value.trim();
+      if (!author || !text) return;
+
+      const stats = getPhotoStats(ch.photos[activePhotoIndex]);
+      stats.comments.unshift({ author, text });
+      saveState();
+      updatePhotoModalContent();
+      e.target.reset();
+    });
+
+    // Share modal helpers
+    function openShareModal() {
+      const m = document.getElementById('shareModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeShareModal() {
+      const m = document.getElementById('shareModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Keyboard shortcuts (Escape, Left/Right arrows)
+    document.addEventListener('keydown', (e) => {
+      const photoModalOpen = document.getElementById('photoModalBackdrop').classList.contains('active');
+      if (photoModalOpen) {
+        if (e.key === 'Escape') closePhotoModal();
+        if (e.key === 'ArrowRight') navigateModalPhoto(1);
+        if (e.key === 'ArrowLeft') navigateModalPhoto(-1);
+      } else if (e.key === 'Escape') {
+        closeShareModal();
+      }
+    });
+
+    // Simple HTML escape helper
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial render
+    renderHomeChapters();
+    renderArchiveMemories();
+  </script>
+</body>
+</html>
