@@ -905,50 +905,28 @@
    const PHOTO_CACHE_KEY = `velykopole_paths_cache_${GITHUB_OWNER}_${GITHUB_REPO}_v1`;
     const PHOTO_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 години
 
-    async function fetchRepoImagePaths() {
-      const now = Date.now();
-      let cached = null;
+async function fetchRepoImagePaths() {
+  try {
+    const localRes = await fetch(`./photos.json?v=${Date.now()}`);
+    if (localRes.ok) {
+      const list = await localRes.json();
+      if (Array.isArray(list) && list.length > 0) return list;
+    }
+  } catch (e) {}
 
-      try {
-        cached = JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || 'null');
-      } catch (e) {}
-
-      if (cached && Array.isArray(cached.paths) && cached.paths.length > 0 && (now - cached.ts) < PHOTO_CACHE_TTL_MS) {
-        return cached.paths;
-      }
-
-      const freshPaths = [];
-      for (const branch of ['main', 'master']) {
-        try {
-          const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${branch}?recursive=1`);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (!Array.isArray(data.tree)) continue;
-
-          const found = data.tree
-            .filter(item => item.type === 'blob' && /\.(jpe?g|png|webp)$/i.test(item.path))
-            .map(item => item.path)
-            .filter(p => !/^header\.(jpe?g|png|webp)$/i.test(p.split('/').pop()));
-
-          if (found.length > 0) {
-            freshPaths.push(...found);
-            break;
-          }
-        } catch (e) {}
-      }
-
-      if (freshPaths.length > 0) {
-        try {
-          localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({ ts: now, paths: freshPaths }));
-        } catch (e) {}
-        return freshPaths;
-      }
-
-      if (cached && Array.isArray(cached.paths) && cached.paths.length > 0) {
-        return cached.paths;
-      }
-
-      return [];
+  for (const branch of ['main', 'master']) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${branch}?recursive=1`);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (!Array.isArray(data.tree)) continue;
+      return data.tree
+        .filter(item => item.type === 'blob' && /\.(jpe?g|png|webp)$/i.test(item.path))
+        .map(item => item.path)
+        .filter(p => !/^header\.(jpe?g|png|webp)$/i.test(p.split('/').pop()));
+    } catch (e) {}
+  }
+  return [];
     }
 
     async function initArchive() {
