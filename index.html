@@ -911,13 +911,34 @@ function resetZoom() {
   applyTransform();
 }
 
+const preloadCache = new Set();
+function preloadPhoto(idx) {
+  if (!currentList.length) return;
+  const target = currentList[(idx + currentList.length) % currentList.length];
+  if (!target || preloadCache.has(target.src)) return;
+  preloadCache.add(target.src);
+  const img = new Image();
+  img.src = encodeURI(target.src);
+}
+
 function openLightbox(idx) {
   if (!currentList.length) return;
   currentIndex = (idx + currentList.length) % currentList.length;
   currentPhoto = currentList[currentIndex];
   resetZoom();
 
-  lbImg.src = encodeURI(currentPhoto.src);
+  const fullSrc = encodeURI(currentPhoto.src);
+  const thumbSrc = encodeURI(currentPhoto.thumb || currentPhoto.src);
+
+  lbImg.src = thumbSrc;
+  const hiRes = new Image();
+  hiRes.onload = () => {
+    if (currentPhoto && encodeURI(currentPhoto.src) === fullSrc) {
+      lbImg.src = fullSrc;
+    }
+  };
+  hiRes.src = fullSrc;
+
   document.getElementById("lbTitle").textContent = currentPhoto.title;
   document.getElementById("lbYear").textContent = currentPhoto.year;
   document.getElementById("lbDesc").textContent = currentPhoto.desc;
@@ -929,6 +950,9 @@ function openLightbox(idx) {
 
   renderReactions();
   document.getElementById("lightbox").classList.add("open");
+
+  preloadPhoto(currentIndex + 1);
+  preloadPhoto(currentIndex - 1);
 }
 
 function renderReactions() {
