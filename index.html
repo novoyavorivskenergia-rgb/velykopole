@@ -164,9 +164,9 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 1120px;
+      max-width: 1180px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       display: grid;
       grid-template-columns: 1fr 320px;
       overflow: hidden;
@@ -179,15 +179,65 @@
       justify-content: center;
       overflow: hidden;
       min-height: 360px;
+      position: relative;
+      user-select: none;
+      touch-action: none;
     }
     .lb-img-wrap img {
       max-width: 100%;
       max-height: 85vh;
       object-fit: contain;
       cursor: zoom-in;
-      transition: transform 0.25s;
+      transition: transform 0.2s ease-out;
+      -webkit-user-drag: none;
+      user-select: none;
     }
-    .lb-img-wrap img.zoomed { transform: scale(1.8); cursor: zoom-out; }
+    .lb-img-wrap img.zoomed {
+      cursor: grab;
+    }
+    .lb-img-wrap img.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 26px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .lb-nav:hover {
+      background: rgba(224, 168, 46, 0.85);
+      color: #121316;
+      border-color: var(--accent);
+    }
+    .lb-prev { left: 14px; }
+    .lb-next { right: 14px; }
+    .lb-counter {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.6);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 3;
+    }
     .lb-side {
       padding: 20px;
       display: flex;
@@ -208,7 +258,7 @@
       border-radius: 50%;
       cursor: pointer;
       font-size: 20px;
-      z-index: 2;
+      z-index: 4;
     }
     .like-btn {
       background: var(--bg-elevated);
@@ -251,6 +301,7 @@
       .lb-box { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; }
       .lb-side { border-left: none; border-top: 1px solid var(--border); }
       .search-input { width: 100%; }
+      .lb-nav { width: 38px; height: 38px; font-size: 22px; }
     }
   </style>
 </head>
@@ -283,12 +334,18 @@
   <div class="lightbox" id="lightbox">
     <div class="lb-box">
       <button class="lb-close" id="lbClose" aria-label="Закрити">×</button>
-      <div class="lb-img-wrap"><img id="lbImg" alt="" /></div>
+      <div class="lb-img-wrap" id="lbImgWrap">
+        <button class="lb-nav lb-prev" id="lbPrev" aria-label="Попереднє фото">‹</button>
+        <img id="lbImg" alt="" />
+        <button class="lb-nav lb-next" id="lbNext" aria-label="Наступне фото">›</button>
+        <div class="lb-counter" id="lbCounter"></div>
+      </div>
       <div class="lb-side">
         <div>
           <h3 id="lbTitle"></h3>
           <div style="color:var(--muted);font-size:13px;margin-top:4px" id="lbYear"></div>
           <p style="font-size:14px;margin-top:8px" id="lbDesc"></p>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px">Клік по фото — збільшити. Коли збільшено — затисніть і рухайте.</p>
         </div>
         <button class="like-btn" id="likeBtn">❤ Вподобайка (<span id="likeCount">0</span>)</button>
         <div class="comments-list" id="commentsList"></div>
@@ -302,405 +359,21 @@
   </div>
 
   <script>
-const CHAPTERS = [
-  {
-    "id": "ch1",
-    "eyebrow": "РОЗДІЛ 01 • ЛЮДИ ТА РОДИНИ",
-    "title": "Випускники, вчителі та мешканці",
-    "description": "Світлини із сімейних альбомів села Великополе. Усі фото збережено з оригінальними краями.",
-    "photos": []
-  },
-  {
-    "id": "ch2",
-    "eyebrow": "РОЗДІЛ 02 • ОСВІТА",
-    "title": "Школа",
-    "description": "Шкільні роки, випускні класи, вчителі, лінійки та будівля школи у різні десятиліття.",
-    "photos": [
-      {
-        "id": "ch2-1_03_01_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.03_01.jpg"
-      },
-      {
-        "id": "ch2-1_09_01_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.09_01.jpg"
-      },
-      {
-        "id": "ch2-1_10_0111_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.10_0111.jpg"
-      },
-      {
-        "id": "ch2-1_17_png",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17.png"
-      },
-      {
-        "id": "ch2-1_17_01_jpg",
-        "title": "Архівне фото 5",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17_01.jpg"
-      },
-      {
-        "id": "ch2-1_17_02_jpg",
-        "title": "Архівне фото 6",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17_02.jpg"
-      },
-      {
-        "id": "ch2-1_19_02_jpg",
-        "title": "Архівне фото 7",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.19_02.jpg"
-      },
-      {
-        "id": "ch2-1_25_01_jpg",
-        "title": "Архівне фото 8",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.25_01.jpg"
-      },
-      {
-        "id": "ch2-1_26_01_jpg",
-        "title": "Архівне фото 9",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.26_01.jpg"
-      },
-      {
-        "id": "ch2-1_28_01_jpg",
-        "title": "Архівне фото 10",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.28_01.jpg"
-      },
-      {
-        "id": "ch2-1_30_02_jpg",
-        "title": "Архівне фото 11",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.30_02.jpg"
-      },
-      {
-        "id": "ch2-1_30_03_jpg",
-        "title": "Архівне фото 12",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.30_03.jpg"
-      },
-      {
-        "id": "ch2-1_31_01_jpg",
-        "title": "Архівне фото 13",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.31_01.jpg"
-      },
-      {
-        "id": "ch2-1_31_02_jpg",
-        "title": "Архівне фото 14",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.31_02.jpg"
-      },
-      {
-        "id": "ch2-1_061_jpg",
-        "title": "Архівне фото 15",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.061.jpg"
-      },
-      {
-        "id": "ch2-1_091_jpg",
-        "title": "Архівне фото 16",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.091.jpg"
-      }
-    ]
-  },
-  {
-    "id": "ch3",
-    "eyebrow": "РОЗДІЛ 03 • АРХІТЕКТУРА ТА ПРИРОДА",
-    "title": "Вулиці та краєвиди",
-    "description": "Старі хати, сільські вулиці, дороги, ставки та краєвиди Великополя.",
-    "photos": [
-      {
-        "id": "ch3-1_02_01_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.02_01.jpg"
-      },
-      {
-        "id": "ch3-1_06_01_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.06_01.jpg"
-      },
-      {
-        "id": "ch3-1_06_02_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.06_02.jpg"
-      },
-      {
-        "id": "ch3-1_07_03_jpg",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.07_03.jpg"
-      },
-      {
-        "id": "ch3-1_07_04_jpg",
-        "title": "Архівне фото 5",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.07_04.jpg"
-      },
-      {
-        "id": "ch3-1_08_jpg",
-        "title": "Архівне фото 6",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.08.jpg"
-      },
-      {
-        "id": "ch3-1_08_02_jpg",
-        "title": "Архівне фото 7",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.08_02.jpg"
-      },
-      {
-        "id": "ch3-1_11_01_jpg",
-        "title": "Архівне фото 8",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.11_01.jpg"
-      },
-      {
-        "id": "ch3-1_12_jpg",
-        "title": "Архівне фото 9",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12.jpg"
-      },
-      {
-        "id": "ch3-1_12_01_jpg",
-        "title": "Архівне фото 10",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_01.jpg"
-      },
-      {
-        "id": "ch3-1_12_02_jpg",
-        "title": "Архівне фото 11",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_02.jpg"
-      },
-      {
-        "id": "ch3-1_12_03_jpg",
-        "title": "Архівне фото 12",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_03.jpg"
-      },
-      {
-        "id": "ch3-1_14_jpg",
-        "title": "Архівне фото 13",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14.jpg"
-      },
-      {
-        "id": "ch3-1_14_01_jpg",
-        "title": "Архівне фото 14",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14_01.jpg"
-      },
-      {
-        "id": "ch3-1_14_02_jpg",
-        "title": "Архівне фото 15",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14_02.jpg"
-      },
-      {
-        "id": "ch3-1_15_01_jpg",
-        "title": "Архівне фото 16",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.15_01.jpg"
-      },
-      {
-        "id": "ch3-1_15_02_jpg",
-        "title": "Архівне фото 17",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.15_02.jpg"
-      },
-      {
-        "id": "ch3-1_16_01_jpg",
-        "title": "Архівне фото 18",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_01.jpg"
-      },
-      {
-        "id": "ch3-1_16_02_jpg",
-        "title": "Архівне фото 19",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_02.jpg"
-      },
-      {
-        "id": "ch3-1_16_03_jpg",
-        "title": "Архівне фото 20",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_03.jpg"
-      },
-      {
-        "id": "ch3-1_16_04_jpg",
-        "title": "Архівне фото 21",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_04.jpg"
-      },
-      {
-        "id": "ch3-1_16_05_jpg",
-        "title": "Архівне фото 22",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_05.jpg"
-      },
-      {
-        "id": "ch3-1_18_jpg",
-        "title": "Архівне фото 23",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18.jpg"
-      },
-      {
-        "id": "ch3-1_18_01_jpg",
-        "title": "Архівне фото 24",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_01.jpg"
-      },
-      {
-        "id": "ch3-1_18_02_jpg",
-        "title": "Архівне фото 25",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_02.jpg"
-      },
-      {
-        "id": "ch3-1_18_05_jpg",
-        "title": "Архівне фото 26",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_05.jpg"
-      },
-      {
-        "id": "ch3-1_20_01_jpg",
-        "title": "Архівне фото 27",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.20_01.jpg"
-      },
-      {
-        "id": "ch3-1_23_01_jpg",
-        "title": "Архівне фото 28",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.23_01.jpg"
-      },
-      {
-        "id": "ch3-1_27_01_jpg",
-        "title": "Архівне фото 29",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.27_01.jpg"
-      },
-      {
-        "id": "ch3-1_29_01_jpg",
-        "title": "Архівне фото 30",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.29_01.jpg"
-      },
-      {
-        "id": "ch3-1_119_jpg",
-        "title": "Архівне фото 31",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.119.jpg"
-      }
-    ]
-  },
-  {
-    "id": "ch4",
-    "eyebrow": "РОЗДІЛ 04 • ТРАДИЦІЇ",
-    "title": "Церква та свята",
-    "description": "Храмові свята, весілля, обряди та урочисті події громади.",
-    "photos": []
-  },
-  {
-    "id": "ch5",
-    "eyebrow": "РОЗДІЛ 05 • РІЗДВЯНІ ТРАДИЦІЇ",
-    "title": "Вертеп",
-    "description": "Різдвяні вертепи, колядники та святкові виступи у селі Великополе.",
-    "photos": [
-      {
-        "id": "ch5-1_02_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.02.jpg"
-      },
-      {
-        "id": "ch5-1_05_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.05.jpg"
-      },
-      {
-        "id": "ch5-1_05_01_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.05_01.jpg"
-      },
-      {
-        "id": "ch5-1_14_03_jpg",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.14_03.jpg"
-      }
-    ]
-  }
-];
+const CHAPTERS = [];
 let activeChapterIdx = 0;
+let currentList = [];
+let currentIndex = 0;
 let currentPhoto = null;
+
+// Стан збільшення та перетягування
+let isZoomed = false;
+let panX = 0;
+let panY = 0;
+let isDragging = false;
+let dragMoved = false;
+let startX = 0;
+let startY = 0;
+const ZOOM_SCALE = 2.2;
 
 const getStore = (k, def) => {
   try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; }
@@ -744,37 +417,66 @@ function renderGrid() {
   document.getElementById("chapterDesc").textContent = ch.description;
 
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const list = ch.photos.filter(p =>
+  currentList = ch.photos.filter(p =>
     !q || p.title.toLowerCase().includes(q) || p.year.toLowerCase().includes(q) || p.src.toLowerCase().includes(q)
   );
 
-  if (!list.length) {
+  if (!currentList.length) {
     grid.innerHTML = '<div class="empty">У цьому розділі поки немає світлин.</div>';
     return;
   }
   grid.innerHTML = "";
-  list.forEach(photo => {
+  currentList.forEach((photo, idx) => {
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      <div class="thumb-wrap"><img src="${encodeURI(photo.src)}" alt="${photo.title}" loading="lazy" /></div>
+      <div class="thumb-wrap"><img src="${encodeURI(photo.thumb || photo.src)}" alt="${photo.title}" loading="lazy" /></div>
       <div class="card-body">
         <div class="card-title">${photo.title}</div>
         <div class="card-meta"><span>${photo.year}</span></div>
       </div>`;
-    card.onclick = () => openLightbox(photo);
+    card.onclick = () => openLightbox(idx);
     grid.appendChild(card);
   });
 }
 
-function openLightbox(photo) {
-  currentPhoto = photo;
-  const img = document.getElementById("lbImg");
-  img.src = encodeURI(photo.src);
-  img.classList.remove("zoomed");
-  document.getElementById("lbTitle").textContent = photo.title;
-  document.getElementById("lbYear").textContent = photo.year;
-  document.getElementById("lbDesc").textContent = photo.desc;
+const lbImg = document.getElementById("lbImg");
+
+function applyTransform() {
+  if (isZoomed) {
+    lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${ZOOM_SCALE})`;
+    lbImg.classList.add("zoomed");
+  } else {
+    lbImg.style.transform = "";
+    lbImg.classList.remove("zoomed", "dragging");
+  }
+}
+
+function resetZoom() {
+  isZoomed = false;
+  panX = 0;
+  panY = 0;
+  isDragging = false;
+  dragMoved = false;
+  applyTransform();
+}
+
+function openLightbox(idx) {
+  if (!currentList.length) return;
+  currentIndex = (idx + currentList.length) % currentList.length;
+  currentPhoto = currentList[currentIndex];
+  resetZoom();
+
+  lbImg.src = encodeURI(currentPhoto.src);
+  document.getElementById("lbTitle").textContent = currentPhoto.title;
+  document.getElementById("lbYear").textContent = currentPhoto.year;
+  document.getElementById("lbDesc").textContent = currentPhoto.desc;
+  document.getElementById("lbCounter").textContent = `${currentIndex + 1} / ${currentList.length}`;
+
+  const showNav = currentList.length > 1;
+  document.getElementById("lbPrev").style.display = showNav ? "flex" : "none";
+  document.getElementById("lbNext").style.display = showNav ? "flex" : "none";
+
   renderReactions();
   document.getElementById("lightbox").classList.add("open");
 }
@@ -794,11 +496,68 @@ function renderReactions() {
     : '<div style="color:var(--muted);font-size:13px">Ще немає спогадів до цієї світлини.</div>';
 }
 
-document.getElementById("lbImg").onclick = e => e.target.classList.toggle("zoomed");
+// Збільшення та перетягування (миша + тач)
+lbImg.addEventListener("pointerdown", e => {
+  if (!isZoomed) return;
+  isDragging = true;
+  dragMoved = false;
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
+  lbImg.classList.add("dragging");
+  lbImg.setPointerCapture(e.pointerId);
+});
+
+lbImg.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  const nextX = e.clientX - startX;
+  const nextY = e.clientY - startY;
+  if (Math.abs(nextX - panX) > 4 || Math.abs(nextY - panY) > 4) {
+    dragMoved = true;
+  }
+  panX = nextX;
+  panY = nextY;
+  applyTransform();
+});
+
+lbImg.addEventListener("pointerup", e => {
+  if (!isDragging) return;
+  isDragging = false;
+  lbImg.classList.remove("dragging");
+  lbImg.releasePointerCapture(e.pointerId);
+});
+
+lbImg.addEventListener("click", () => {
+  if (dragMoved) {
+    dragMoved = false;
+    return;
+  }
+  isZoomed = !isZoomed;
+  panX = 0;
+  panY = 0;
+  applyTransform();
+});
+
+document.getElementById("lbPrev").onclick = e => {
+  e.stopPropagation();
+  openLightbox(currentIndex - 1);
+};
+document.getElementById("lbNext").onclick = e => {
+  e.stopPropagation();
+  openLightbox(currentIndex + 1);
+};
+
 document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
 document.getElementById("lightbox").onclick = e => {
   if (e.target.id === "lightbox") document.getElementById("lightbox").classList.remove("open");
 };
+
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("lightbox").classList.contains("open")) return;
+  if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
+  if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+  if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open");
+});
+
 document.getElementById("likeBtn").onclick = () => {
   if (!currentPhoto) return;
   const likes = getStore("velykopole_likes", {});
@@ -806,6 +565,7 @@ document.getElementById("likeBtn").onclick = () => {
   setStore("velykopole_likes", likes);
   renderReactions();
 };
+
 document.getElementById("commentForm").onsubmit = e => {
   e.preventDefault();
   if (!currentPhoto) return;
@@ -820,6 +580,7 @@ document.getElementById("commentForm").onsubmit = e => {
   renderReactions();
   updateStats();
 };
+
 document.getElementById("searchInput").oninput = renderGrid;
 
 updateStats();
