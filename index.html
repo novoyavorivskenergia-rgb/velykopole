@@ -1,1058 +1,1383 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Історія в фото села Великополе</title>
   <style>
     :root {
-      --bg: #121316;
-      --bg-card: #1b1d22;
-      --bg-elevated: #23262d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #e0a82e;
-      --accent-soft: rgba(224, 168, 46, 0.14);
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #0d0e11;
+      --surface: #16181e;
+      --surface-2: #1d2028;
+      --photo-mat: #090a0d;
+      --border: #2a2d37;
+      --text: #f2f1ed;
+      --muted: #9a9da8;
+      --accent: #d4a359;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --accent-hover: #e6b86e;
+      --danger: #e05d5d;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --header-photo-opacity: 0.25;
+      --header-overlay: linear-gradient(180deg, rgba(13, 14, 17, 0.62) 0%, rgba(13, 14, 17, 0.78) 100%);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    [data-theme="light"] {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-2: #f9f7f2;
+      --photo-mat: #ebe6dc;
+      --border: #dfd8c8;
+      --text: #1f1e1b;
+      --muted: #666259;
+      --accent: #a6762c;
+      --accent-soft: rgba(166, 118, 44, 0.12);
+      --accent-hover: #8c6120;
+      --danger: #c94444;
+      --shadow: 0 10px 26px rgba(45, 38, 25, 0.08);
+      --header-photo-opacity: 0.22;
+      --header-overlay: linear-gradient(180deg, rgba(244, 241, 234, 0.72) 0%, rgba(244, 241, 234, 0.86) 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.6;
       min-height: 100vh;
-      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
     }
-    header {
-      text-align: center;
-      padding: 48px 20px 32px;
-      background: radial-gradient(circle at top, rgba(224, 168, 46, 0.12), transparent 60%);
+
+    /* Верхня панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 14, 17, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
+
+    [data-theme="light"] .topbar { background: rgba(244, 241, 234, 0.92); }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wiki-link, .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .wiki-link:hover, .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Шапка (Hero) із приглушеним фоновим фото */
+    header {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 58px 18px 46px;
+      text-align: center;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url('header.jpg');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: var(--header-photo-opacity);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--header-overlay);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 2;
+    }
+
     .badge {
       display: inline-block;
       font-size: 11px;
-      letter-spacing: 0.12em;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
       color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(224, 168, 46, 0.35);
-      padding: 6px 14px;
+      background: rgba(22, 24, 30, 0.72);
+      border: 1px solid rgba(212, 163, 89, 0.45);
+      padding: 4px 14px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    h1 {
-      font-size: clamp(28px, 5vw, 44px);
+
+    [data-theme="light"] .badge {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    header h1 {
+      font-size: clamp(26px, 6vw, 46px);
       font-weight: 800;
-      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
     }
-    .subtitle {
-      max-width: 680px;
+
+    [data-theme="light"] header h1 {
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.8);
+    }
+
+    header p {
+      color: var(--text);
+      opacity: 0.88;
+      max-width: 640px;
       margin: 0 auto 24px;
-      color: var(--muted);
       font-size: 15px;
     }
+
     .stats {
       display: inline-flex;
-      gap: 28px;
-      background: var(--bg-card);
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 22px;
+      background: rgba(22, 24, 30, 0.85);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      padding: 14px 28px;
-      border-radius: 16px;
+      padding: 11px 26px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
     }
-    .stat-num { font-size: 22px; font-weight: 800; color: var(--accent); }
-    .stat-label { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); }
 
-    .controls {
-      max-width: 1240px;
-      margin: 24px auto 0;
-      padding: 0 20px;
+    [data-theme="light"] .stats {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .stat-item { text-align: center; min-width: 72px; }
+    .stat-num { font-size: 19px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+
+    /* Контейнер */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 26px 16px 72px;
+    }
+
+    /* Текстовий блок ознайомлення на сторінці */
+    .intro-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .intro-banner h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .intro-banner p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* Панель пошуку та вкладок */
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
     }
+
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
     .tab-btn {
-      background: var(--bg-card);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--muted);
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 999px;
       cursor: pointer;
       font-size: 14px;
-      font-weight: 600;
-      transition: 0.2s;
+      font-weight: 500;
+      transition: all 0.2s ease;
     }
-    .tab-btn:hover { border-color: var(--accent); }
+
+    .tab-btn:hover { background: var(--surface-2); color: var(--text); }
     .tab-btn.active {
       background: var(--accent);
-      color: #121316;
+      color: #111;
       border-color: var(--accent);
+      font-weight: 600;
     }
-    .search-input {
-      background: var(--bg-card);
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+      flex: 0 1 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 14px 10px 36px;
       border-radius: 999px;
-      width: 260px;
       font-size: 14px;
       outline: none;
+      transition: border-color 0.2s;
     }
-    .search-input:focus { border-color: var(--accent); }
 
-    main { max-width: 1240px; margin: 28px auto 64px; padding: 0 20px; }
-    .chapter-head { margin-bottom: 22px; }
-    .chapter-eyebrow {
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      opacity: 0.65;
+    }
+
+    /* Дрібні клікабельні хештеги */
+    .tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tags-bar:empty { display: none; }
+
+    .tag-pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      margin-bottom: 6px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .chapter-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
-    .chapter-desc { color: var(--muted); font-size: 15px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+    .tag-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .tag-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
     }
+
+    /* Заголовок розділу */
+    .chapter-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .chapter-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .chapter-header h2 { font-size: 22px; margin-bottom: 4px; }
+    .chapter-header p { color: var(--muted); font-size: 14px; }
+
+    /* Сітка фото (без обрізання) */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
     .card {
-      background: var(--bg-card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .thumb-wrap {
-      aspect-ratio: 4 / 3;
-      background: #0d0e11;
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-img-wrap {
+      height: 260px;
+      background: var(--photo-mat);
+      padding: 12px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      border-bottom: 1px solid var(--border);
     }
-    .thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s;
-    }
-    .card:hover .thumb-wrap img { transform: scale(1.05); }
-    .card-body { padding: 12px; }
-    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
-    .empty { text-align: center; color: var(--muted); padding: 48px 20px; }
 
-.lightbox {
+    .card-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 3px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .card:hover .card-img-wrap img { transform: scale(1.08); }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 600; }
+
+    .card-year {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-meta-left { display: flex; gap: 14px; }
+    .card-open-hint { font-size: 12px; color: var(--accent); opacity: 0.85; }
+
+    /* ================= МОДАЛЬНЕ ВІКНО ================= */
+    .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(5, 6, 9, 0.95);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 1000;
       padding: 12px;
+      backdrop-filter: blur(8px);
     }
-    .lightbox.open { display: flex; }
-    .lb-box {
-      background: var(--bg-card);
+
+    .modal.open { display: flex; }
+
+    .modal-content {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 96vw;
-      width: 96vw;
+      border-radius: 14px;
+      width: 98vw;
       height: 94vh;
-      max-height: 94vh;
       display: grid;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: 1fr 330px;
       overflow: hidden;
       position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
-    .lb-img-wrap {
-      background: #0a0b0d;
+
+    .modal-img-side {
+      background: #07080a;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      min-height: 360px;
       position: relative;
-      user-select: none;
-      touch-action: none;
-    }
-    .lb-img-wrap img {
       width: 100%;
       height: 100%;
+      padding: 12px 58px;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+      touch-action: none;
+    }
+
+    .modal-img-side img {
       max-width: 100%;
-      max-height: 94vh;
+      max-height: 100%;
+      width: auto;
+      height: auto;
       object-fit: contain;
+      border-radius: 4px;
+      transition: transform 0.2s ease;
       cursor: zoom-in;
-      transition: transform 0.2s ease-out;
-      -webkit-user-drag: none;
       user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
     }
-    .lb-img-wrap img.zoomed {
-      cursor: grab;
-    }
-    .lb-img-wrap img.dragging {
-      cursor: grabbing;
-      transition: none;
-    }
-    .lb-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 26px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .lb-nav:hover {
-      background: rgba(224, 168, 46, 0.85);
-      color: #121316;
-      border-color: var(--accent);
-    }
-    .lb-prev { left: 14px; }
-    .lb-next { right: 14px; }
-    .lb-counter {
+
+    .modal-img-side img.zoomed { cursor: grab; }
+    .modal-img-side img.dragging { cursor: grabbing; transition: none; }
+
+    .zoom-hint {
       position: absolute;
       bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.6);
-      color: #e5e7eb;
+      background: rgba(15, 17, 22, 0.8);
+      color: #d8d8dc;
       font-size: 12px;
       padding: 4px 12px;
       border-radius: 999px;
       pointer-events: none;
-      z-index: 3;
+      border: 1px solid rgba(255,255,255,0.12);
+      white-space: nowrap;
     }
-    .lb-side {
-      padding: 20px;
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(20, 22, 28, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-      border-left: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: 0.2s;
     }
-    .lb-close {
+
+    .nav-btn:hover { background: var(--accent); color: #111; border-color: var(--accent); }
+    .nav-prev { left: 10px; }
+    .nav-next { right: 10px; }
+
+    .close-btn {
       position: absolute;
       top: 12px;
       right: 12px;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(20, 22, 28, 0.9);
       color: #fff;
-      border: 1px solid var(--border);
-      width: 36px;
-      height: 36px;
+      border: 1px solid rgba(255,255,255,0.25);
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
+      font-size: 24px;
       cursor: pointer;
-      font-size: 20px;
-      z-index: 4;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .like-btn {
-      background: var(--bg-elevated);
+
+    .close-btn:hover { background: var(--danger); border-color: var(--danger); }
+
+    .modal-info-side {
+      padding: 20px 18px;
+      height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-year { color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .modal-title { font-size: 20px; margin-bottom: 6px; padding-right: 36px; line-height: 1.3; }
+    .modal-desc { color: var(--muted); font-size: 13px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .modal-tag { font-size: 11px; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-btn {
+      flex: 1;
+      justify-content: center;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: 600;
-      width: fit-content;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
     }
-    .like-btn.liked { border-color: var(--accent); color: var(--accent); }
-    .comments-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+    .action-btn:hover { border-color: var(--accent); }
+    .action-btn.active-like { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .action-btn.active-dislike { background: rgba(224, 93, 93, 0.18); border-color: var(--danger); color: var(--danger); }
+
+    .comments-section { display: flex; flex-direction: column; flex: 1; }
+    .comments-section h4 { font-size: 13px; margin-bottom: 10px; color: var(--muted); }
+    .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
     .comment-item {
-      background: var(--bg-elevated);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .comment-form { display: flex; flex-direction: column; gap: 8px; }
-    .comment-form input, .comment-form textarea {
-      background: var(--bg-elevated);
-      color: var(--text);
+      background: var(--surface-2);
       border: 1px solid var(--border);
+      padding: 9px 11px;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-family: inherit;
       font-size: 13px;
     }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .comment-author { font-weight: 600; color: var(--accent); }
+    .comment-date { font-size: 11px; color: var(--muted); }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .comment-form input, .comment-form textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .comment-form input:focus, .comment-form textarea:focus { border-color: var(--accent); }
     .comment-form button {
       background: var(--accent);
-      color: #121316;
+      color: #111;
       border: none;
-      padding: 9px;
+      padding: 11px;
       border-radius: 8px;
-      font-weight: 700;
+      font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
     }
-    @media (max-width: 820px) {
-      .lb-box { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; }
-      .lb-side { border-left: none; border-top: 1px solid var(--border); }
-      .search-input { width: 100%; }
-      .lb-nav { width: 38px; height: 38px; font-size: 22px; }
+
+    .comment-form button:hover { background: var(--accent-hover); }
+    .comment-form button:disabled { opacity: 0.6; cursor: wait; }
+
+    /* ================= МОБІЛЬНА АДАПТАЦІЯ ================= */
+    @media (max-width: 900px) {
+      .modal { padding: 0; }
+      .modal-content {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .modal-img-side {
+        height: 68vh;
+        height: 68dvh;
+        padding: 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+        background: rgba(20, 22, 28, 0.65);
+      }
+      .nav-prev { left: 6px; }
+      .nav-next { right: 6px; }
+      .modal-info-side { height: auto; overflow-y: visible; padding: 18px 16px 32px; }
+      .modal-title { padding-right: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; }
+      .brand { font-size: 13px; }
+      .wiki-link, .theme-btn { padding: 6px 10px; font-size: 12px; }
+      header { padding: 38px 14px 30px; }
+      .stats { gap: 14px; padding: 10px 16px; width: 100%; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-box { flex: 1 1 auto; min-width: 0; }
+      .gallery { grid-template-columns: 1fr; gap: 16px; }
+      .card-img-wrap { height: 240px; }
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
+
+  <nav class="topbar">
+    <div class="brand">📷 <span>Великополе</span> &bull; Фотоархів</div>
+    <div class="topbar-controls">
+      <a class="wiki-link" href="https://uk.wikipedia.org/wiki/Великополе_(Яворівський_район)" target="_blank" rel="noopener noreferrer">📖 Вікіпедія</a>
+      <button class="theme-btn" id="themeToggle">☀️ Світла тема</button>
+    </div>
+  </nav>
+
   <header>
-    <div class="badge">ІСТОРИЧНА СПАДЩИНА ГРОМАДИ</div>
-    <h1>Історія в фото села Великополе</h1>
-    <p class="subtitle">Оцифровані архівні світлини зі старих сімейних альбомів. Натисніть на будь-яке фото, щоб роздивитися деталі, поставити вподобайку або підписати знайомих у коментарях.</p>
-    <div class="stats">
-      <div><div class="stat-num" id="statPhotos">0</div><div class="stat-label">СВІТЛИН</div></div>
-      <div><div class="stat-num" id="statChapters">0</div><div class="stat-label">РОЗДІЛІВ</div></div>
-      <div><div class="stat-num" id="statComments">0</div><div class="stat-label">СПОГАДІВ</div></div>
+    <div class="header-inner">
+      <div class="badge">Історична спадщина громади</div>
+      <h1>Історія в фото села Великополе</h1>
+      <p>Оцифровані архівні світлини зі старих сімейних альбомів. Натисніть на будь-яке фото, щоб роздивитися деталі, поставити вподобайку або підписати знайомих у коментарях.</p>
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-num" id="statPhotos">...</div>
+          <div class="stat-label">Світлин</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="statChapters">0</div>
+          <div class="stat-label">Розділів</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="statComments">0</div>
+          <div class="stat-label">Спогадів</div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section class="controls">
-    <div class="tabs" id="tabs"></div>
-    <input class="search-input" id="searchInput" type="search" placeholder="Пошук за назвою або роком..." />
-  </section>
+  <main class="container">
+    <section class="intro-banner">
+      <h3>Про село Великополе</h3>
+      <p>Великополе — затишне село на Яворівщині, де в кожній родині дбайливо зберігають пам'ять про минулі покоління. Цей фотоархів створено, щоб об'єднати давні світлини зі старих альбомів, зберегти обличчя наших предків, шкільні роки, сільські свята та живі миті історії громади для дітей і внуків.</p>
+    </section>
 
-  <main>
-    <div class="chapter-head">
-      <div class="chapter-eyebrow" id="chapterEyebrow"></div>
-      <h2 class="chapter-title" id="chapterTitle"></h2>
-      <p class="chapter-desc" id="chapterDesc"></p>
+    <div class="toolbar">
+      <div class="tabs" id="tabs"></div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Пошук за назвою, роком або #хештегом..." />
+      </div>
     </div>
-    <div class="grid" id="grid"></div>
+
+    <div class="tags-bar" id="tagsBar"></div>
+    <div class="chapter-header" id="chapterHeader"></div>
+    <div class="gallery" id="gallery">
+      <div class="empty-msg">Завантаження архівних світлин...</div>
+    </div>
   </main>
 
-  <div class="lightbox" id="lightbox">
-    <div class="lb-box">
-      <button class="lb-close" id="lbClose" aria-label="Закрити">×</button>
-      <div class="lb-img-wrap" id="lbImgWrap">
-        <button class="lb-nav lb-prev" id="lbPrev" aria-label="Попереднє фото">‹</button>
-        <img id="lbImg" alt="" />
-        <button class="lb-nav lb-next" id="lbNext" aria-label="Наступне фото">›</button>
-        <div class="lb-counter" id="lbCounter"></div>
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal" title="Закрити">&times;</button>
+      <div class="modal-img-side" id="imgContainer">
+        <button class="nav-btn nav-prev" id="prevBtn">&#8249;</button>
+        <img id="modalImg" src="" alt="Архівне фото" />
+        <button class="nav-btn nav-next" id="nextBtn">&#8250;</button>
+        <div class="zoom-hint" id="zoomHint">Клік — збільшити</div>
       </div>
-      <div class="lb-side">
+      <div class="modal-info-side">
         <div>
-          <h3 id="lbTitle"></h3>
-          <div style="color:var(--muted);font-size:13px;margin-top:4px" id="lbYear"></div>
-          <p style="font-size:14px;margin-top:8px" id="lbDesc"></p>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px">Клік по фото — збільшити. Коли збільшено — затисніть і рухайте.</p>
+          <div class="modal-year" id="modalYear"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-desc" id="modalDesc"></p>
+          <div class="modal-tags" id="modalTags"></div>
         </div>
-        <button class="like-btn" id="likeBtn">❤ Вподобайка (<span id="likeCount">0</span>)</button>
-        <div class="comments-list" id="commentsList"></div>
-        <form class="comment-form" id="commentForm">
-          <input id="commentAuthor" placeholder="Ваше ім'я" required />
-          <textarea id="commentText" rows="2" placeholder="Хто на фото або який це рік?" required></textarea>
-          <button type="submit">Додати спогад</button>
-        </form>
+
+        <div class="actions">
+          <button class="action-btn" id="likeBtn">👍 <span id="likeCount">0</span></button>
+          <button class="action-btn" id="dislikeBtn">👎 <span id="dislikeCount">0</span></button>
+        </div>
+
+        <div class="comments-section">
+          <h4>Коментарі та спогади</h4>
+          <div class="comment-list" id="commentList"></div>
+          <form class="comment-form" id="commentForm">
+            <input type="text" id="commentAuthor" placeholder="Ваше ім'я" required />
+            <textarea id="commentText" rows="2" placeholder="Хто на фото або який це рік?" required></textarea>
+            <button type="submit" id="commentSubmitBtn">Додати коментар</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 
+  <footer>
+    Історія в фото села Великополе &copy; 2026 &bull; Збережено для майбутніх поколінь
+  </footer>
+
   <script>
-const CHAPTERS = [
-  {
-    "id": "ch1",
-    "eyebrow": "РОЗДІЛ 01 • ОСВІТА",
-    "title": "Школа",
-    "description": "Шкільні роки, випускні класи, вчителі, лінійки та будівля школи у різні десятиліття.",
-    "photos": [
-      {
-        "id": "ch1-1_03_01_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.03_01.jpg",
-        "thumb": "thumbs/ch1-1_03_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_09_01_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.09_01.jpg",
-        "thumb": "thumbs/ch1-1_09_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_10_0111_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.10_0111.jpg",
-        "thumb": "thumbs/ch1-1_10_0111_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_17_png",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17.png",
-        "thumb": "thumbs/ch1-1_17_png.jpg"
-      },
-      {
-        "id": "ch1-1_17_01_jpg",
-        "title": "Архівне фото 5",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17_01.jpg",
-        "thumb": "thumbs/ch1-1_17_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_17_02_jpg",
-        "title": "Архівне фото 6",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.17_02.jpg",
-        "thumb": "thumbs/ch1-1_17_02_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_19_02_jpg",
-        "title": "Архівне фото 7",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.19_02.jpg",
-        "thumb": "thumbs/ch1-1_19_02_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_25_01_jpg",
-        "title": "Архівне фото 8",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.25_01.jpg",
-        "thumb": "thumbs/ch1-1_25_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_26_01_jpg",
-        "title": "Архівне фото 9",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.26_01.jpg",
-        "thumb": "thumbs/ch1-1_26_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_28_01_jpg",
-        "title": "Архівне фото 10",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.28_01.jpg",
-        "thumb": "thumbs/ch1-1_28_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_30_02_jpg",
-        "title": "Архівне фото 11",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.30_02.jpg",
-        "thumb": "thumbs/ch1-1_30_02_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_30_03_jpg",
-        "title": "Архівне фото 12",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.30_03.jpg",
-        "thumb": "thumbs/ch1-1_30_03_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_31_01_jpg",
-        "title": "Архівне фото 13",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.31_01.jpg",
-        "thumb": "thumbs/ch1-1_31_01_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_31_02_jpg",
-        "title": "Архівне фото 14",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.31_02.jpg",
-        "thumb": "thumbs/ch1-1_31_02_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_061_jpg",
-        "title": "Архівне фото 15",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.061.jpg",
-        "thumb": "thumbs/ch1-1_061_jpg.jpg"
-      },
-      {
-        "id": "ch1-1_091_jpg",
-        "title": "Архівне фото 16",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Школа/1.091.jpg",
-        "thumb": "thumbs/ch1-1_091_jpg.jpg"
+    // ================= НАЛАШТУВАННЯ =================
+    const GITHUB_OWNER = 'vp-archiv';
+    const GITHUB_REPO  = 'velykopole';
+
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyNdy2esKp9uxJ2omgOUiJio2Gxk8l6rRoQwgG6VwuOEC1FFlKbEN_KtzC-CkgZca4/exec';
+
+    // Налаштування розділів (папок у репозиторії)
+    const CHAPTER_CONFIG = [
+      { key: 'Школа',  eyebrow: 'РОЗДІЛ 01 • ОСВІТА',    title: 'Школа',              description: 'Шкільні роки, випускні класи, вчителі, лінійки та будівля школи у різні десятиліття.' },
+      { key: 'Вулиці', eyebrow: 'РОЗДІЛ 02 • ГРОМАДА',   title: 'Мешканці та вулиці', description: 'Родинні портрети, щоденне життя, подвір’я, вулиці та краєвиди рідного села.' },
+      { key: 'Церква', eyebrow: 'РОЗДІЛ 03 • ТРАДИЦІЇ',  title: 'Церква та свята',    description: 'Духовне життя села, храмові свята, хрестини, весілля та урочисті події.' },
+      { key: 'Вертеп', eyebrow: 'РОЗДІЛ 04 • ОБРЯДИ',    title: 'Вертеп',             description: 'Різдвяні вертепи, колядники, хори та народні традиції Великополя.' }
+    ];
+
+    let CHAPTERS = [];
+    let activeChapterIdx = 0;
+    let activeTag = '';
+    let filteredPhotos = [];
+    let activePhotoIdx = 0;
+
+    // Дані з Google Таблиці (метадані, коментарі, лайки)
+    let sheetData = { meta: {}, comments: {}, likes: {} };
+
+    // Локальне збереження голосів користувача (щоб не накручував лайки) та резерв
+    const LOCAL_VOTES_KEY = 'velykopole_user_votes_v2';
+    const LOCAL_FALLBACK_KEY = 'velykopole_local_state_v2';
+    const userVotes = JSON.parse(localStorage.getItem(LOCAL_VOTES_KEY) || '{}');
+    const localState = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '{}');
+
+    function getPhotoState(fileKey) {
+      if (APPS_SCRIPT_URL) {
+        const l = sheetData.likes[fileKey] || { likes: 0, dislikes: 0 };
+        const c = sheetData.comments[fileKey] || [];
+        return {
+          likes: l.likes,
+          dislikes: l.dislikes,
+          userVote: userVotes[fileKey] || null,
+          comments: c
+        };
       }
-    ]
-  },
-  {
-    "id": "ch2",
-    "eyebrow": "РОЗДІЛ 02 • ЛЮДИ ТА КРАЄВИДИ",
-    "title": "Мешканці та вулиці",
-    "description": "Мешканці села, старі хати, сільські вулиці, дороги, ставки та краєвиди Великополя.",
-    "photos": [
-      {
-        "id": "ch2-1_02_01_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.02_01.jpg",
-        "thumb": "thumbs/ch2-1_02_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_06_01_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.06_01.jpg",
-        "thumb": "thumbs/ch2-1_06_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_06_02_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.06_02.jpg",
-        "thumb": "thumbs/ch2-1_06_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_07_03_jpg",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.07_03.jpg",
-        "thumb": "thumbs/ch2-1_07_03_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_07_04_jpg",
-        "title": "Архівне фото 5",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.07_04.jpg",
-        "thumb": "thumbs/ch2-1_07_04_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_08_jpg",
-        "title": "Архівне фото 6",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.08.jpg",
-        "thumb": "thumbs/ch2-1_08_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_08_02_jpg",
-        "title": "Архівне фото 7",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.08_02.jpg",
-        "thumb": "thumbs/ch2-1_08_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_11_01_jpg",
-        "title": "Архівне фото 8",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.11_01.jpg",
-        "thumb": "thumbs/ch2-1_11_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_12_jpg",
-        "title": "Архівне фото 9",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12.jpg",
-        "thumb": "thumbs/ch2-1_12_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_12_01_jpg",
-        "title": "Архівне фото 10",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_01.jpg",
-        "thumb": "thumbs/ch2-1_12_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_12_02_jpg",
-        "title": "Архівне фото 11",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_02.jpg",
-        "thumb": "thumbs/ch2-1_12_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_12_03_jpg",
-        "title": "Архівне фото 12",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.12_03.jpg",
-        "thumb": "thumbs/ch2-1_12_03_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_14_jpg",
-        "title": "Архівне фото 13",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14.jpg",
-        "thumb": "thumbs/ch2-1_14_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_14_01_jpg",
-        "title": "Архівне фото 14",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14_01.jpg",
-        "thumb": "thumbs/ch2-1_14_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_14_02_jpg",
-        "title": "Архівне фото 15",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.14_02.jpg",
-        "thumb": "thumbs/ch2-1_14_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_15_01_jpg",
-        "title": "Архівне фото 16",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.15_01.jpg",
-        "thumb": "thumbs/ch2-1_15_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_15_02_jpg",
-        "title": "Архівне фото 17",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.15_02.jpg",
-        "thumb": "thumbs/ch2-1_15_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_16_01_jpg",
-        "title": "Архівне фото 18",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_01.jpg",
-        "thumb": "thumbs/ch2-1_16_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_16_02_jpg",
-        "title": "Архівне фото 19",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_02.jpg",
-        "thumb": "thumbs/ch2-1_16_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_16_03_jpg",
-        "title": "Архівне фото 20",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_03.jpg",
-        "thumb": "thumbs/ch2-1_16_03_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_16_04_jpg",
-        "title": "Архівне фото 21",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_04.jpg",
-        "thumb": "thumbs/ch2-1_16_04_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_16_05_jpg",
-        "title": "Архівне фото 22",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.16_05.jpg",
-        "thumb": "thumbs/ch2-1_16_05_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_18_jpg",
-        "title": "Архівне фото 23",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18.jpg",
-        "thumb": "thumbs/ch2-1_18_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_18_01_jpg",
-        "title": "Архівне фото 24",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_01.jpg",
-        "thumb": "thumbs/ch2-1_18_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_18_02_jpg",
-        "title": "Архівне фото 25",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_02.jpg",
-        "thumb": "thumbs/ch2-1_18_02_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_18_05_jpg",
-        "title": "Архівне фото 26",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.18_05.jpg",
-        "thumb": "thumbs/ch2-1_18_05_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_20_01_jpg",
-        "title": "Архівне фото 27",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.20_01.jpg",
-        "thumb": "thumbs/ch2-1_20_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_23_01_jpg",
-        "title": "Архівне фото 28",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.23_01.jpg",
-        "thumb": "thumbs/ch2-1_23_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_27_01_jpg",
-        "title": "Архівне фото 29",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.27_01.jpg",
-        "thumb": "thumbs/ch2-1_27_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_29_01_jpg",
-        "title": "Архівне фото 30",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.29_01.jpg",
-        "thumb": "thumbs/ch2-1_29_01_jpg.jpg"
-      },
-      {
-        "id": "ch2-1_119_jpg",
-        "title": "Архівне фото 31",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вулиці/1.119.jpg",
-        "thumb": "thumbs/ch2-1_119_jpg.jpg"
-      }
-    ]
-  },
-  {
-    "id": "ch3",
-    "eyebrow": "РОЗДІЛ 03 • ТРАДИЦІЇ",
-    "title": "Церква та свята",
-    "description": "Храмові свята, весілля, обряди та урочисті події громади.",
-    "photos": []
-  },
-  {
-    "id": "ch4",
-    "eyebrow": "РОЗДІЛ 04 • РІЗДВЯНІ ТРАДИЦІЇ",
-    "title": "Вертеп",
-    "description": "Різдвяні вертепи, колядники та святкові виступи у селі Великополе.",
-    "photos": [
-      {
-        "id": "ch4-1_02_jpg",
-        "title": "Архівне фото 1",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.02.jpg",
-        "thumb": "thumbs/ch4-1_02_jpg.jpg"
-      },
-      {
-        "id": "ch4-1_05_jpg",
-        "title": "Архівне фото 2",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.05.jpg",
-        "thumb": "thumbs/ch4-1_05_jpg.jpg"
-      },
-      {
-        "id": "ch4-1_05_01_jpg",
-        "title": "Архівне фото 3",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.05_01.jpg",
-        "thumb": "thumbs/ch4-1_05_01_jpg.jpg"
-      },
-      {
-        "id": "ch4-1_14_03_jpg",
-        "title": "Архівне фото 4",
-        "year": "XX ст.",
-        "desc": "Історія села Великополе.",
-        "src": "Вертеп/1.14_03.jpg",
-        "thumb": "thumbs/ch4-1_14_03_jpg.jpg"
-      }
-    ]
-  }
-];
-let activeChapterIdx = 0;
-let currentList = [];
-let currentIndex = 0;
-let currentPhoto = null;
-
-// Стан збільшення та перетягування
-let isZoomed = false;
-let panX = 0;
-let panY = 0;
-let isDragging = false;
-let dragMoved = false;
-let startX = 0;
-let startY = 0;
-const ZOOM_SCALE = 2.2;
-
-const getStore = (k, def) => {
-  try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; }
-};
-const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
-function updateStats() {
-  const totalPhotos = CHAPTERS.reduce((s, c) => s + c.photos.length, 0);
-  const commentsMap = getStore("velykopole_comments", {});
-  const totalComments = Object.values(commentsMap).reduce((s, arr) => s + arr.length, 0);
-  document.getElementById("statPhotos").textContent = totalPhotos;
-  document.getElementById("statChapters").textContent = CHAPTERS.length;
-  document.getElementById("statComments").textContent = totalComments;
-}
-
-function renderTabs() {
-  const tabs = document.getElementById("tabs");
-  tabs.innerHTML = "";
-  CHAPTERS.forEach((ch, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "tab-btn" + (idx === activeChapterIdx ? " active" : "");
-    btn.textContent = `${ch.title} (${ch.photos.length})`;
-    btn.onclick = () => {
-      activeChapterIdx = idx;
-      renderTabs();
-      renderGrid();
-    };
-    tabs.appendChild(btn);
-  });
-}
-
-function renderGrid() {
-  const ch = CHAPTERS[activeChapterIdx];
-  const grid = document.getElementById("grid");
-  if (!ch) {
-    grid.innerHTML = '<div class="empty">Розділів ще немає. Запустіть update_site.py.</div>';
-    return;
-  }
-  document.getElementById("chapterEyebrow").textContent = ch.eyebrow;
-  document.getElementById("chapterTitle").textContent = ch.title;
-  document.getElementById("chapterDesc").textContent = ch.description;
-
-  const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  currentList = ch.photos.filter(p =>
-    !q || p.title.toLowerCase().includes(q) || p.year.toLowerCase().includes(q) || p.src.toLowerCase().includes(q)
-  );
-
-  if (!currentList.length) {
-    grid.innerHTML = '<div class="empty">У цьому розділі поки немає світлин.</div>';
-    return;
-  }
-  grid.innerHTML = "";
-  currentList.forEach((photo, idx) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="thumb-wrap"><img src="${encodeURI(photo.thumb || photo.src)}" alt="${photo.title}" loading="lazy" /></div>
-      <div class="card-body">
-        <div class="card-title">${photo.title}</div>
-        <div class="card-meta"><span>${photo.year}</span></div>
-      </div>`;
-    card.onclick = () => openLightbox(idx);
-    grid.appendChild(card);
-  });
-}
-
-const lbImg = document.getElementById("lbImg");
-
-function applyTransform() {
-  if (isZoomed) {
-    lbImg.style.transform = `translate(${panX}px, ${panY}px) scale(${ZOOM_SCALE})`;
-    lbImg.classList.add("zoomed");
-  } else {
-    lbImg.style.transform = "";
-    lbImg.classList.remove("zoomed", "dragging");
-  }
-}
-
-function resetZoom() {
-  isZoomed = false;
-  panX = 0;
-  panY = 0;
-  isDragging = false;
-  dragMoved = false;
-  applyTransform();
-}
-
-const preloadCache = new Set();
-function preloadPhoto(idx) {
-  if (!currentList.length) return;
-  const target = currentList[(idx + currentList.length) % currentList.length];
-  if (!target || preloadCache.has(target.src)) return;
-  preloadCache.add(target.src);
-  const img = new Image();
-  img.src = encodeURI(target.src);
-}
-
-function openLightbox(idx) {
-  if (!currentList.length) return;
-  currentIndex = (idx + currentList.length) % currentList.length;
-  currentPhoto = currentList[currentIndex];
-  resetZoom();
-
-  const fullSrc = encodeURI(currentPhoto.src);
-  const thumbSrc = encodeURI(currentPhoto.thumb || currentPhoto.src);
-
-  lbImg.src = thumbSrc;
-  const hiRes = new Image();
-  hiRes.onload = () => {
-    if (currentPhoto && encodeURI(currentPhoto.src) === fullSrc) {
-      lbImg.src = fullSrc;
+      if (!localState[fileKey]) localState[fileKey] = { likes: 0, dislikes: 0, comments: [] };
+      return {
+        likes: localState[fileKey].likes,
+        dislikes: localState[fileKey].dislikes,
+        userVote: userVotes[fileKey] || null,
+        comments: localState[fileKey].comments
+      };
     }
-  };
-  hiRes.src = fullSrc;
 
-  document.getElementById("lbTitle").textContent = currentPhoto.title;
-  document.getElementById("lbYear").textContent = currentPhoto.year;
-  document.getElementById("lbDesc").textContent = currentPhoto.desc;
-  document.getElementById("lbCounter").textContent = `${currentIndex + 1} / ${currentList.length}`;
+    function parseTags(str) {
+      if (!str) return [];
+      return str
+        .split(/[\s,]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t.toLowerCase() : '#' + t.toLowerCase()));
+    }
 
-  const showNav = currentList.length > 1;
-  document.getElementById("lbPrev").style.display = showNav ? "flex" : "none";
-  document.getElementById("lbNext").style.display = showNav ? "flex" : "none";
+    async function loadSheetData() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        if (res.ok) {
+          const json = await res.json();
+          sheetData = {
+            meta: json.meta || {},
+            comments: json.comments || {},
+            likes: json.likes || {}
+          };
+        }
+      } catch (e) {
+        console.warn('Не вдалося завантажити дані з Google Таблиці:', e);
+      }
+    }
 
-  renderReactions();
-  document.getElementById("lightbox").classList.add("open");
+    async function fetchRepoImagePaths() {
+      for (const branch of ['main', 'master']) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${branch}?recursive=1`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data.tree) continue;
+          return data.tree
+            .filter(item => item.type === 'blob' && /\.(jpe?g|png|webp)$/i.test(item.path))
+            .map(item => item.path)
+            .filter(p => !/^header\.(jpe?g|png|webp)$/i.test(p.split('/').pop()));
+        } catch (e) {}
+      }
+      return [];
+    }
 
-  preloadPhoto(currentIndex + 1);
-  preloadPhoto(currentIndex - 1);
-}
+    async function initArchive() {
+      const [paths] = await Promise.all([fetchRepoImagePaths(), loadSheetData()]);
 
-function renderReactions() {
-  if (!currentPhoto) return;
-  const likes = getStore("velykopole_likes", {});
-  const count = likes[currentPhoto.id] || 0;
-  document.getElementById("likeCount").textContent = count;
-  document.getElementById("likeBtn").classList.toggle("liked", count > 0);
+      paths.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 
-  const commentsMap = getStore("velykopole_comments", {});
-  const list = commentsMap[currentPhoto.id] || [];
-  const box = document.getElementById("commentsList");
-  box.innerHTML = list.length
-    ? list.map(c => `<div class="comment-item"><strong>${c.author}:</strong> ${c.text}</div>`).join("")
-    : '<div style="color:var(--muted);font-size:13px">Ще немає спогадів до цієї світлини.</div>';
-}
+      const buckets = {};
+      CHAPTER_CONFIG.forEach(c => { buckets[c.key] = []; });
+      const otherPhotos = [];
 
-// Збільшення та перетягування (миша + тач)
-lbImg.addEventListener("pointerdown", e => {
-  if (!isZoomed) return;
-  isDragging = true;
-  dragMoved = false;
-  startX = e.clientX - panX;
-  startY = e.clientY - panY;
-  lbImg.classList.add("dragging");
-  lbImg.setPointerCapture(e.pointerId);
-});
+      paths.forEach((path, idx) => {
+        const parts = path.split('/');
+        const filename = parts[parts.length - 1];
+        const folder = parts.length > 1 ? parts[0] : '';
 
-lbImg.addEventListener("pointermove", e => {
-  if (!isDragging) return;
-  const nextX = e.clientX - startX;
-  const nextY = e.clientY - startY;
-  if (Math.abs(nextX - panX) > 4 || Math.abs(nextY - panY) > 4) {
-    dragMoved = true;
-  }
-  panX = nextX;
-  panY = nextY;
-  applyTransform();
-});
+        const meta = sheetData.meta[path] || sheetData.meta[filename] || {};
+        const tags = parseTags(meta.tags);
+        if (folder && !tags.includes('#' + folder.toLowerCase())) {
+          tags.unshift('#' + folder.toLowerCase());
+        }
 
-lbImg.addEventListener("pointerup", e => {
-  if (!isDragging) return;
-  isDragging = false;
-  lbImg.classList.remove("dragging");
-  lbImg.releasePointerCapture(e.pointerId);
-});
+        const photoObj = {
+          id: path,
+          filename,
+          title: meta.title || `Архівне фото ${idx + 1}`,
+          year: meta.year || 'XX ст.',
+          desc: meta.desc || `Історія села Великополе (${filename}).`,
+          tags,
+          src: encodeURI(path)
+        };
 
-lbImg.addEventListener("click", () => {
-  if (dragMoved) {
-    dragMoved = false;
-    return;
-  }
-  isZoomed = !isZoomed;
-  panX = 0;
-  panY = 0;
-  applyTransform();
-});
+        if (folder && buckets[folder]) {
+          buckets[folder].push(photoObj);
+        } else {
+          otherPhotos.push(photoObj);
+        }
+      });
 
-document.getElementById("lbPrev").onclick = e => {
-  e.stopPropagation();
-  openLightbox(currentIndex - 1);
-};
-document.getElementById("lbNext").onclick = e => {
-  e.stopPropagation();
-  openLightbox(currentIndex + 1);
-};
+      const hasFolderPhotos = Object.values(buckets).some(arr => arr.length > 0);
 
-document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
-document.getElementById("lightbox").onclick = e => {
-  if (e.target.id === "lightbox") document.getElementById("lightbox").classList.remove("open");
-};
+      CHAPTERS = [];
+      if (hasFolderPhotos) {
+        CHAPTER_CONFIG.forEach(c => {
+          CHAPTERS.push({
+            id: c.key,
+            eyebrow: c.eyebrow,
+            title: c.title,
+            description: c.description,
+            photos: buckets[c.key]
+          });
+        });
+        if (otherPhotos.length > 0) {
+          CHAPTERS.push({
+            id: 'other',
+            eyebrow: 'АРХІВНА КОЛЕКЦІЯ',
+            title: 'Інші світлини',
+            description: 'Оцифровані архівні фото з кореневої папки репозиторію.',
+            photos: otherPhotos
+          });
+        }
+      } else {
+        CHAPTERS.push({
+          id: 'all',
+          eyebrow: 'АРХІВНА КОЛЕКЦІЯ • АВТООНОВЛЕННЯ',
+          title: 'Усі світлини архіву',
+          description: 'Оцифровані світлини із сімейних альбомів села Великополе.',
+          photos: otherPhotos
+        });
+      }
 
-document.addEventListener("keydown", e => {
-  if (!document.getElementById("lightbox").classList.contains("open")) return;
-  if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
-  if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
-  if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open");
-});
+      updateStats();
+      renderTabs();
+      renderTagsBar();
+      renderGallery();
+    }
 
-document.getElementById("likeBtn").onclick = () => {
-  if (!currentPhoto) return;
-  const likes = getStore("velykopole_likes", {});
-  likes[currentPhoto.id] = (likes[currentPhoto.id] || 0) + 1;
-  setStore("velykopole_likes", likes);
-  renderReactions();
-};
+    function updateStats() {
+      const allPhotos = CHAPTERS.flatMap(ch => ch.photos);
+      const totalComments = allPhotos.reduce((sum, p) => sum + getPhotoState(p.id).comments.length, 0);
+      document.getElementById('statPhotos').textContent = allPhotos.length;
+      document.getElementById('statChapters').textContent = CHAPTERS.length;
+      document.getElementById('statComments').textContent = totalComments;
+    }
 
-document.getElementById("commentForm").onsubmit = e => {
-  e.preventDefault();
-  if (!currentPhoto) return;
-  const author = document.getElementById("commentAuthor").value.trim();
-  const text = document.getElementById("commentText").value.trim();
-  if (!author || !text) return;
-  const map = getStore("velykopole_comments", {});
-  map[currentPhoto.id] = map[currentPhoto.id] || [];
-  map[currentPhoto.id].push({ author, text });
-  setStore("velykopole_comments", map);
-  document.getElementById("commentText").value = "";
-  renderReactions();
-  updateStats();
-};
+    // Тема
+    const themeBtn = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('velykopole_theme') || 'dark';
+    applyTheme(savedTheme);
 
-document.getElementById("searchInput").oninput = renderGrid;
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '☀️ Світла тема' : '🌙 Темна тема';
+      localStorage.setItem('velykopole_theme', theme);
+    }
 
-updateStats();
-renderTabs();
-renderGrid();
+    themeBtn.onclick = () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    };
+
+    function renderTabs() {
+      document.getElementById('tabs').innerHTML = CHAPTERS.map((ch, idx) => `
+        <button class="tab-btn ${idx === activeChapterIdx ? 'active' : ''}" onclick="selectChapter(${idx})">
+          ${ch.title} (${ch.photos.length})
+        </button>
+      `).join('');
+    }
+
+    function selectChapter(idx) {
+      activeChapterIdx = idx;
+      activeTag = '';
+      renderTabs();
+      renderTagsBar();
+      renderGallery();
+    }
+
+    function renderTagsBar() {
+      const ch = CHAPTERS[activeChapterIdx];
+      if (!ch) return;
+      const tagSet = new Set();
+      ch.photos.forEach(p => p.tags.forEach(t => tagSet.add(t)));
+      const tags = Array.from(tagSet);
+
+      const bar = document.getElementById('tagsBar');
+      if (tags.length === 0) { bar.innerHTML = ''; return; }
+
+      bar.innerHTML =
+        `<button class="tag-pill ${activeTag === '' ? 'active' : ''}" onclick="selectTag('')">Усі теги</button>` +
+        tags.map(t => `
+          <button class="tag-pill ${activeTag === t ? 'active' : ''}" onclick="selectTag('${t.replace(/'/g, "\\'")}')">${t}</button>
+        `).join('');
+    }
+
+    function selectTag(tag) {
+      activeTag = (activeTag === tag) ? '' : tag;
+      renderTagsBar();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const ch = CHAPTERS[activeChapterIdx];
+      if (!ch) return;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      document.getElementById('chapterHeader').innerHTML = `
+        <div class="chapter-eyebrow">${ch.eyebrow}</div>
+        <h2>${ch.title}</h2>
+        <p>${ch.description}</p>
+      `;
+
+      filteredPhotos = ch.photos.filter(p => {
+        const matchesTag = !activeTag || p.tags.includes(activeTag);
+        const matchesQuery = !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.year.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q) ||
+          p.filename.toLowerCase().includes(q) ||
+          p.tags.some(t => t.includes(q));
+        return matchesTag && matchesQuery;
+      });
+
+      const galleryEl = document.getElementById('gallery');
+      if (filteredPhotos.length === 0) {
+        galleryEl.innerHTML = '<div class="empty-msg">У цьому розділі або за вашим запитом світлин поки немає.</div>';
+        return;
+      }
+
+      galleryEl.innerHTML = filteredPhotos.map((p, idx) => {
+        const st = getPhotoState(p.id);
+        const tagsHtml = p.tags.length
+          ? `<div class="card-tags">${p.tags.map(t => `<span class="card-tag">${t}</span>`).join('')}</div>`
+          : '';
+        return `
+          <div class="card" onclick="openModal(${idx})">
+            <div class="card-img-wrap">
+              <img src="${p.src}" alt="${p.title}" loading="lazy" oncontextmenu="return false;" />
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <div class="card-title">${p.title}</div>
+                <span class="card-year">${p.year}</span>
+              </div>
+              <div class="card-desc">${p.desc}</div>
+              ${tagsHtml}
+              <div class="card-meta">
+                <div class="card-meta-left">
+                  <span>👍 ${st.likes}</span>
+                  <span>💬 ${st.comments.length}</span>
+                </div>
+                <span class="card-open-hint">Відкрити →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderGallery);
+
+    // ================= ЗУМ, ПЕРЕТЯГУВАННЯ ТА СВАЙПИ =================
+    let isZoomed = false;
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0, startY = 0;
+    let panX = 0, panY = 0;
+    let touchStartX = 0, touchStartY = 0;
+    const ZOOM_SCALE = 2.2;
+
+    const modalImg = document.getElementById('modalImg');
+    const zoomHint = document.getElementById('zoomHint');
+
+    function resetZoom() {
+      isZoomed = false;
+      isDragging = false;
+      panX = 0;
+      panY = 0;
+      modalImg.classList.remove('zoomed', 'dragging');
+      modalImg.style.transform = 'translate(0px, 0px) scale(1)';
+      zoomHint.textContent = 'Клік — збільшити';
+    }
+
+    function applyTransform() {
+      modalImg.style.transform = isZoomed
+        ? `translate(${panX}px, ${panY}px) scale(${ZOOM_SCALE})`
+        : 'translate(0px, 0px) scale(1)';
+    }
+
+    modalImg.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      hasMoved = false;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      if (isZoomed) {
+        isDragging = true;
+        modalImg.classList.add('dragging');
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging || !isZoomed) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx - panX) > 3 || Math.abs(dy - panY) > 3) hasMoved = true;
+      panX = dx;
+      panY = dy;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        modalImg.classList.remove('dragging');
+      }
+    });
+
+    modalImg.addEventListener('click', () => {
+      if (hasMoved) { hasMoved = false; return; }
+      if (!isZoomed) {
+        isZoomed = true;
+        panX = 0;
+        panY = 0;
+        modalImg.classList.add('zoomed');
+        zoomHint.textContent = 'Затисніть і рухайте • Клік — зменшити';
+        applyTransform();
+      } else {
+        resetZoom();
+      }
+    });
+
+    modalImg.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      hasMoved = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      if (isZoomed) {
+        isDragging = true;
+        startX = touchStartX - panX;
+        startY = touchStartY - panY;
+        modalImg.classList.add('dragging');
+      }
+    }, { passive: true });
+
+    modalImg.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      if (isDragging && isZoomed) {
+        hasMoved = true;
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        applyTransform();
+      }
+    }, { passive: true });
+
+    modalImg.addEventListener('touchend', (e) => {
+      if (isZoomed) {
+        isDragging = false;
+        modalImg.classList.remove('dragging');
+      } else if (e.changedTouches.length === 1) {
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        const diffY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
+          hasMoved = true;
+          if (diffX < 0) document.getElementById('nextBtn').click();
+          else document.getElementById('prevBtn').click();
+        }
+      }
+    });
+
+    modalImg.oncontextmenu = () => false;
+
+    // ================= МОДАЛЬНЕ ВІКНО ТА ВЗАЄМОДІЯ =================
+    function openModal(idx) {
+      activePhotoIdx = idx;
+      resetZoom();
+      updateModal();
+      document.getElementById('modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      resetZoom();
+      document.getElementById('modal').classList.remove('open');
+      document.body.style.overflow = '';
+      renderGallery();
+    }
+
+    function updateModal() {
+      resetZoom();
+      const photo = filteredPhotos[activePhotoIdx];
+      const st = getPhotoState(photo.id);
+
+      modalImg.src = photo.src;
+      document.getElementById('modalYear').textContent = photo.year;
+      document.getElementById('modalTitle').textContent = photo.title;
+      document.getElementById('modalDesc').textContent = photo.desc;
+      document.getElementById('modalTags').innerHTML = photo.tags
+        .map(t => `<span class="modal-tag">${t}</span>`).join('');
+
+      document.getElementById('likeCount').textContent = st.likes;
+      document.getElementById('dislikeCount').textContent = st.dislikes;
+
+      document.getElementById('likeBtn').className = 'action-btn' + (st.userVote === 'like' ? ' active-like' : '');
+      document.getElementById('dislikeBtn').className = 'action-btn' + (st.userVote === 'dislike' ? ' active-dislike' : '');
+
+      const listEl = document.getElementById('commentList');
+      if (st.comments.length === 0) {
+        listEl.innerHTML = '<div style="color: var(--muted); font-size: 13px;">Поки немає коментарів. Впізнали когось? Напишіть першим!</div>';
+      } else {
+        listEl.innerHTML = st.comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-head">
+              <span class="comment-author">${c.author}</span>
+              ${c.date ? `<span class="comment-date">${c.date}</span>` : ''}
+            </div>
+            <div>${c.text}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function sendToSheet(payload) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn('Помилка збереження в Google Таблицю:', e);
+      }
+    }
+
+    function handleVote(type) {
+      const photo = filteredPhotos[activePhotoIdx];
+      const prevVote = userVotes[photo.id] || null;
+      let likeDelta = 0, dislikeDelta = 0;
+
+      if (prevVote === type) {
+        userVotes[photo.id] = null;
+        if (type === 'like') likeDelta = -1;
+        else dislikeDelta = -1;
+      } else {
+        if (prevVote === 'like') likeDelta = -1;
+        if (prevVote === 'dislike') dislikeDelta = -1;
+        userVotes[photo.id] = type;
+        if (type === 'like') likeDelta += 1;
+        else dislikeDelta += 1;
+      }
+
+      localStorage.setItem(LOCAL_VOTES_KEY, JSON.stringify(userVotes));
+
+      if (APPS_SCRIPT_URL) {
+        if (!sheetData.likes[photo.id]) sheetData.likes[photo.id] = { likes: 0, dislikes: 0 };
+        sheetData.likes[photo.id].likes = Math.max(0, sheetData.likes[photo.id].likes + likeDelta);
+        sheetData.likes[photo.id].dislikes = Math.max(0, sheetData.likes[photo.id].dislikes + dislikeDelta);
+        sendToSheet({ action: 'vote', file: photo.id, likeDelta, dislikeDelta });
+      } else {
+        if (!localState[photo.id]) localState[photo.id] = { likes: 0, dislikes: 0, comments: [] };
+        localState[photo.id].likes = Math.max(0, localState[photo.id].likes + likeDelta);
+        localState[photo.id].dislikes = Math.max(0, localState[photo.id].dislikes + dislikeDelta);
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(localState));
+      }
+
+      updateModal();
+    }
+
+    document.getElementById('likeBtn').onclick = () => handleVote('like');
+    document.getElementById('dislikeBtn').onclick = () => handleVote('dislike');
+
+    document.getElementById('commentForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const authorEl = document.getElementById('commentAuthor');
+      const textEl = document.getElementById('commentText');
+      const submitBtn = document.getElementById('commentSubmitBtn');
+      const author = authorEl.value.trim();
+      const text = textEl.value.trim();
+      if (!author || !text) return;
+
+      const photo = filteredPhotos[activePhotoIdx];
+      const today = new Date().toLocaleDateString('uk-UA');
+      const newComment = { author, text, date: today };
+
+      if (APPS_SCRIPT_URL) {
+        submitBtn.disabled = true;
+        if (!sheetData.comments[photo.id]) sheetData.comments[photo.id] = [];
+        sheetData.comments[photo.id].push(newComment);
+        await sendToSheet({ action: 'comment', file: photo.id, author, text });
+        submitBtn.disabled = false;
+      } else {
+        if (!localState[photo.id]) localState[photo.id] = { likes: 0, dislikes: 0, comments: [] };
+        localState[photo.id].comments.push(newComment);
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(localState));
+      }
+
+      authorEl.value = '';
+      textEl.value = '';
+      updateStats();
+      updateModal();
+    };
+
+    document.getElementById('closeModal').onclick = closeModal;
+    document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+
+    document.getElementById('prevBtn').onclick = () => {
+      activePhotoIdx = (activePhotoIdx - 1 + filteredPhotos.length) % filteredPhotos.length;
+      updateModal();
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+      activePhotoIdx = (activePhotoIdx + 1) % filteredPhotos.length;
+      updateModal();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('modal').classList.contains('open')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+    });
+
+    initArchive();
   </script>
 </body>
 </html>
